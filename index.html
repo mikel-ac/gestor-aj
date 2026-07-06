@@ -555,7 +555,7 @@ function render(){
   if(current==="corte") m.innerHTML="", m.appendChild(viewCortes());
   $("#setBtn").classList.toggle("active", current==="set");
 }
-function openDetail(id){ state.sel=id; state.notesOpen=false; state.detailFrom=(current==="corte")?"corte":"prod"; current="detail"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view===state.detailFrom)); render(); }
+function openDetail(id){ state.sel=id; state.notesOpen=false; noteTab="Todas"; state.detailFrom=(current==="corte")?"corte":"prod"; current="detail"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view===state.detailFrom)); render(); }
 $("#setBtn").onclick=()=>{ current="set"; document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active")); render(); };
 
 /* ---------- pieza helpers ---------- */
@@ -749,9 +749,12 @@ function viewDetail(){
   right.appendChild(notesSection(p));
   right.appendChild(addNoteForm(p));
   const com=el(`<div class="panel"><div class="ph">Otros comentarios</div></div>`);
-  const ta=el(`<textarea rows="3" placeholder="Notas generales de la pieza…">${esc(p.comentarios||"")}</textarea>`);
+  const ta=el(`<textarea rows="3" placeholder="Notas generales de la pieza…" style="overflow-y:hidden;resize:none;min-height:70px">${esc(p.comentarios||"")}</textarea>`);
+  const autosize=()=>{ ta.style.height="auto"; ta.style.height=Math.max(70,ta.scrollHeight)+"px"; };
+  ta.addEventListener("input",autosize);
   ta.onchange=()=>{ upd("piezas",p.id,{comentarios:ta.value}); toast("Comentarios guardados"); };
   com.appendChild(ta); right.appendChild(com);
+  setTimeout(autosize,0);
 
   grid.appendChild(left); grid.appendChild(right);
   v.appendChild(grid);
@@ -765,13 +768,29 @@ function tcSeconds(tc){
   return parts.reduce((s,p)=>s*60+p,0);
 }
 const NOTES_PREVIEW=5;
+let noteTab="Todas";
 function notesSection(p){
-  const notes=state.notas.filter(n=>n.piezaId===p.id).slice().sort((a,b)=>tcSeconds(a.tc)-tcSeconds(b.tc));
+  const all=state.notas.filter(n=>n.piezaId===p.id);
+  const tipos=TIPOS.filter(t=>all.some(n=>n.tipo===t));
+  if(noteTab!=="Todas" && !tipos.includes(noteTab)) noteTab="Todas";
+  const notes=(noteTab==="Todas"?all:all.filter(n=>n.tipo===noteTab)).slice().sort((a,b)=>tcSeconds(a.tc)-tcSeconds(b.tc));
   const wrap=el(`<div></div>`);
-  const hd=el(`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:var(--mono);font-size:11px;letter-spacing:1.5px;color:var(--sec);text-transform:uppercase">Notas de revisión · ${notes.length}</div></div>`);
+  const hd=el(`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:var(--mono);font-size:11px;letter-spacing:1.5px;color:var(--sec);text-transform:uppercase">Notas de revisión · ${all.length}</div></div>`);
   if(notes.length){ const ca=el(`<button style="font-size:11px;color:var(--teal);display:flex;align-items:center;gap:5px"><svg class="svg" style="width:13px;height:13px"><use href="#i-copy"/></svg>copiar todas</button>`); ca.onclick=()=>copy(notes.map(formatNote).join("\n\n———\n\n")); hd.appendChild(ca); }
   wrap.appendChild(hd);
-  const box=el(`<div style="margin-top:8px"></div>`);
+  // Pestañas por tipo de pieza
+  if(all.length && tipos.length>1){
+    const tabRow=el(`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:11px"></div>`);
+    ["Todas",...tipos].forEach(t=>{
+      const on=noteTab===t;
+      const cnt = t==="Todas"?all.length:all.filter(n=>n.tipo===t).length;
+      const btn=el(`<button style="font-size:11px;padding:5px 11px;border-radius:8px;border:1px solid ${on?'var(--teal)':'var(--bord)'};color:${on?'var(--teal)':'var(--sec)'};background:transparent">${esc(t)} · ${cnt}</button>`);
+      btn.onclick=()=>{ noteTab=t; state.notesOpen=false; render(); };
+      tabRow.appendChild(btn);
+    });
+    wrap.appendChild(tabRow);
+  }
+  const box=el(`<div style="margin-top:10px"></div>`);
   if(!notes.length) box.appendChild(el(`<div style="font-size:12px;color:var(--ter);padding:6px 0">Sin notas todavía. Las añades abajo cuando recibas feedback.</div>`));
   (state.notesOpen?notes:notes.slice(0,NOTES_PREVIEW)).forEach(n=>box.appendChild(noteItem(n)));
   wrap.appendChild(box);
@@ -785,13 +804,15 @@ function notesSection(p){
 
 function noteItem(n){
   const c=CATS.includes(n.categoria)?n.categoria:"Edición";
+  const tipoLbl = noteTab==="Todas" && n.tipo ? `<span style="font-size:9.5px;color:var(--ter);font-family:var(--mono);white-space:nowrap;padding-top:4px">${esc(n.tipo)}</span>` : "";
   const it=el(`<div class="noteitem" style="display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid var(--bord2)">
     <span class="chip sel" data-c="${c}" style="cursor:default">${esc(n.categoria||"")}</span>
     <span class="mono" style="font-size:11px;color:var(--teal);white-space:nowrap;padding-top:3px">${esc(n.tc||"")}</span>
     <span style="font-size:12.5px;flex:1">${esc(n.texto||"")}</span>
-    <span class="acts"><button class="cp" title="Copiar"><svg class="svg" style="width:14px;height:14px"><use href="#i-copy"/></svg></button><button class="ed" title="Editar"><svg class="svg" style="width:14px;height:14px"><use href="#i-edit"/></svg></button><button class="rm" title="Eliminar"><svg class="svg" style="width:14px;height:14px"><use href="#i-trash"/></svg></button></span>
+    ${tipoLbl}
+    <span class="acts"><button class="cp" title="Copiar comentario"><svg class="svg" style="width:14px;height:14px"><use href="#i-copy"/></svg></button><button class="ed" title="Editar"><svg class="svg" style="width:14px;height:14px"><use href="#i-edit"/></svg></button><button class="rm" title="Eliminar"><svg class="svg" style="width:14px;height:14px"><use href="#i-trash"/></svg></button></span>
   </div>`);
-  it.querySelector(".cp").onclick=()=>copy(formatNote(n));
+  it.querySelector(".cp").onclick=()=>copy(n.texto||"");
   it.querySelector(".ed").onclick=()=>modalNota(n);
   it.querySelector(".rm").onclick=()=>{ if(confirm("¿Eliminar esta nota?")) del("notas",n.id); };
   return it;
