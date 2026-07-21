@@ -1344,7 +1344,7 @@ function modalPieza(p){
       <div><label>Proyecto</label><span class="dd-proj"></span></div>
       <div><label>Fecha de publicación</label><span class="dp-date"></span></div>
       <div><label>Disco duro</label><span class="dd-disco"></span><input class="f-disconew" placeholder="Nombre del disco nuevo" style="display:none;margin-top:7px"></div>
-      <div><label>Notas extra</label><textarea class="f-notas" rows="2">${p?esc(p.notas||''):''}</textarea></div>
+      <div><label>Otros comentarios</label><textarea class="f-notas" rows="2" placeholder="Notas generales de la pieza…">${p?esc(p.comentarios||''):''}</textarea></div>
     </div>
     <div class="mf"><button class="btn cancel">Cancelar</button><button class="btn primary save">${p?"Guardar":"Crear"}</button></div></div>`);
   const ddProj=dropdown(["Global","AJMX"], p&&p.proyecto==="AJMX"?"AJMX":"Global");
@@ -1369,7 +1369,7 @@ function modalPieza(p){
       disco=nn;
       if(!diskNames.includes(nn)) await add("discos",{nombre:nn,capacidadGB:0,proyectos:[]});
     }
-    const data={ protagonista, proyecto:ddProj.getValue(), fechaPub:dpDate.getValue(), disco, notas:m.querySelector(".f-notas").value.trim() };
+    const data={ protagonista, proyecto:ddProj.getValue(), fechaPub:dpDate.getValue(), disco, comentarios:m.querySelector(".f-notas").value.trim() };
     if(p) await upd("piezas",p.id,data);
     else await add("piezas",{...data,pasos:Array(PASOS.length).fill(false),sub5:{sub:false,sono:false},fechas:{},archived:false});
     closeModal(m); toast(p?"Pieza actualizada":"Pieza creada");
@@ -1665,18 +1665,43 @@ function modalCorte(c){
   openModal(m);
 }
 
+let alarmShowing=false;
 function checkAvisos(){
-  if(!("Notification" in window) || Notification.permission!=="granted") return;
+  if(alarmShowing) return;
   const now=Date.now();
-  state.avisos.forEach(a=>{
-    if(a.done||a.notified) return;
-    if(a.cuando && new Date(a.cuando).getTime()<=now){
-      new Notification("Editor Ops",{body:a.texto});
-      upd("avisos",a.id,{notified:true});
-    }
-  });
+  const due=state.avisos.find(a=> !a.done && a.cuando && new Date(a.cuando).getTime()<=now);
+  if(due) showAlarm(due);
 }
-setInterval(checkAvisos,60000);
+function showAlarm(a){
+  alarmShowing=true;
+  if("Notification" in window && Notification.permission==="granted"){ try{ new Notification("Editor Ops",{body:a.texto}); }catch(e){} }
+  const root=$("#modalRoot");
+  const scrim=el(`<div class="scrim alarm"></div>`);
+  const m=el(`<div class="modal" style="max-width:440px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:13px;padding:26px 22px 6px;text-align:center">
+      <div style="width:52px;height:52px;border-radius:50%;background:rgba(230,162,60,.14);display:flex;align-items:center;justify-content:center"><svg class="svg" style="width:26px;height:26px;color:var(--amber)"><use href="#i-bell"/></svg></div>
+      <div style="font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--sec);text-transform:uppercase">Aviso</div>
+      <div style="font-size:17px;font-weight:600;line-height:1.4">${esc(a.texto)}</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--ter)">Programado para ${fmtDT(a.cuando)}</div>
+    </div>
+    <div class="mb" style="padding-top:10px">
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn sn10">Posponer 10 min</button>
+        <button class="btn sn60">Posponer 1 h</button>
+        <button class="btn snTom">Mañana 9:00</button>
+      </div>
+    </div>
+    <div class="mf" style="justify-content:center"><button class="btn primary done" style="min-width:160px"><svg class="svg"><use href="#i-check"/></svg>Marcar como hecho</button></div>
+  </div>`);
+  scrim.appendChild(m); root.appendChild(scrim);
+  const finish=()=>{ alarmShowing=false; scrim.remove(); setTimeout(checkAvisos,50); };
+  const snooze=(mins,label)=>{ const t=new Date(Date.now()+mins*60000); upd("avisos",a.id,{cuando:t.toISOString(),notified:false}); toast("Pospuesto "+label); finish(); };
+  m.querySelector(".sn10").onclick=()=>snooze(10,"10 min");
+  m.querySelector(".sn60").onclick=()=>snooze(60,"1 h");
+  m.querySelector(".snTom").onclick=()=>{ const d=new Date(); d.setDate(d.getDate()+1); d.setHours(9,0,0,0); upd("avisos",a.id,{cuando:d.toISOString(),notified:false}); toast("Pospuesto a mañana 9:00"); finish(); };
+  m.querySelector(".done").onclick=()=>{ upd("avisos",a.id,{done:true}); toast("Aviso completado"); finish(); };
+}
+setInterval(checkAvisos,30000);
 </script>
 </body>
 </html>
