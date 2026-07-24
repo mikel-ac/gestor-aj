@@ -388,6 +388,7 @@ function applyStepsConfig(cfg){
   BACKUP_IDX = PASOS_CFG.findIndex(s=>s.tipo==="backup");
 }
 const CATS = ["Edición","Sonido","Color","Contenido"];
+const APP_VER = "v24-07b · multi-disco";
 const TIPOS = ["Pieza completa","Corta YouTube","RRSS","Otro"];
 
 /* ---------- estado ---------- */
@@ -911,7 +912,12 @@ function histTable(){
 }
 function modalHistorico(r){
   const isNew=!(r&&r.id); r=r||{};
-  const discoNames=[...new Set([...state.discos.map(d=>d.nombre),...state.historico.map(h=>h.disco),r.disco].filter(Boolean))];
+  const discoNames=(()=>{
+    const out=[], seen=new Set();
+    state.discos.forEach(d=>{ const k=diskKey(d.nombre); if(d.nombre&&!seen.has(k)){ seen.add(k); out.push(d.nombre); } });
+    [...state.historico.map(h=>h.disco), r.disco].forEach(n=>{ const k=diskKey(n); if(n&&!seen.has(k)){ seen.add(k); out.push(n); } });
+    return out;
+  })();
   const m=el(`<div class="modal"><div class="mh"><h2>${isNew?"Nuevo registro":"Editar registro"}</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div>
     <div class="mb">
       <div><label>Pieza</label><input class="f-pieza" value="${esc(r.pieza||'')}" placeholder="ej. Hernán Casciari"></div>
@@ -958,16 +964,11 @@ function modalHistorico(r){
 
     // --- Sincroniza con Discos duros ---
     const destName=data.disco;
-    // Si cambió de disco al editar, quítalo del anterior para no duplicar
-    if(!isNew && r.disco && r.disco!==destName){
-      const oldD=state.discos.find(d=>d.nombre===r.disco);
-      if(oldD){
-        const arr=discoProjs(oldD).filter(pr=>!nameMatches(pr.nombre,pieza));
-        if(arr.length!==discoProjs(oldD).length) await upd("discos",oldD.id,{proyectos:arr});
-      }
-    }
+    // Nota: un proyecto puede estar en varios discos a la vez (disco de trabajo + disco de backup),
+    // así que nunca lo quitamos del disco anterior. Si sobra, se borra a mano desde el detalle del disco.
+    const movedFrom = (!isNew && r.disco && diskKey(r.disco)!==diskKey(destName)) ? r.disco : null;
     if(destName){
-      const disk=state.discos.find(d=>d.nombre===destName);
+      const disk=findDisco(destName);
       if(disk){
         const arr=discoProjs(disk).slice();
         const idx=arr.findIndex(pr=>nameMatches(pr.nombre,pieza));
@@ -978,13 +979,14 @@ function modalHistorico(r){
           arr.push({ nombre:pieza, pesoGB:data.pesoGB, comentarios:"" });
         }
         await upd("discos",disk.id,{proyectos:arr});
+        closeModal(m); toast(movedFrom?`Guardado · ahora en ${disk.nombre} y en ${movedFrom}`:`Guardado · añadido a ${disk.nombre}`); return;
       } else {
         // el disco aún no existe en el inventario: lo crea con la pieza dentro
         await add("discos",{ nombre:destName, capacidadGB:0, proyectos:[{nombre:pieza, pesoGB:data.pesoGB, comentarios:""}] });
-        toast(`Disco "${destName}" creado · ponle capacidad en Discos`);
+        closeModal(m); toast(`Disco "${destName}" creado · ponle capacidad en Discos`); return;
       }
     }
-    closeModal(m); toast(isNew?"Registro añadido · sincronizado con Discos":"Registro actualizado · sincronizado con Discos");
+    closeModal(m); toast(isNew?"Registro añadido":"Registro actualizado");
   };
   openModal(m);
 }
@@ -996,6 +998,8 @@ const discoUsado = d => discoProjs(d).reduce((s,p)=>s+num(p.pesoGB),0);
 const round1 = n => Math.round((Number(n)||0)*10)/10;
 const norm = s => (s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
 const nameMatches = (a,b) => { const na=norm(a), nb=norm(b); if(!na||!nb) return false; return na===nb||na.includes(nb)||nb.includes(na); };
+const diskKey = s => norm(s).replace(/[^a-z0-9]/g,"");
+const findDisco = name => { const k=diskKey(name); if(!k) return null; return state.discos.find(d=>diskKey(d.nombre)===k) || null; };
 const fmtSize = gb => { gb=Number(gb)||0; return gb>=1000 ? round1(gb/1000)+" TB" : round1(gb)+" GB"; };
 const discoPct = (used,cap) => cap ? round1(used/cap*100) : 0;
 function openDisco(id){ state.selDisco=id; current="diskDetail"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view==="disk")); render(); }
@@ -1329,6 +1333,7 @@ function viewSettings(){
   const addT=el(`<button class="btn" style="margin-top:4px"><svg class="svg"><use href="#i-plus"/></svg>Añadir plantilla</button>`);
   addT.onclick=()=>modalPlantilla();
   tc.appendChild(tb); tc.appendChild(addT); v.appendChild(tc);
+  v.appendChild(el(`<div style="margin-top:18px;font-family:var(--mono);font-size:10.5px;color:var(--ter);text-align:right">${APP_VER}</div>`));
 
   return v;
 }
