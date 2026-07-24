@@ -955,7 +955,36 @@ function modalHistorico(r){
       fechaEnvio: env ? (fe ? new Date(fe).toISOString() : (r.fechaEnvio||null)) : null
     };
     if(isNew) await add("historico",data); else await upd("historico",r.id,data);
-    closeModal(m); toast(isNew?"Registro añadido":"Registro actualizado");
+
+    // --- Sincroniza con Discos duros ---
+    const destName=data.disco;
+    // Si cambió de disco al editar, quítalo del anterior para no duplicar
+    if(!isNew && r.disco && r.disco!==destName){
+      const oldD=state.discos.find(d=>d.nombre===r.disco);
+      if(oldD){
+        const arr=discoProjs(oldD).filter(pr=>!nameMatches(pr.nombre,pieza));
+        if(arr.length!==discoProjs(oldD).length) await upd("discos",oldD.id,{proyectos:arr});
+      }
+    }
+    if(destName){
+      const disk=state.discos.find(d=>d.nombre===destName);
+      if(disk){
+        const arr=discoProjs(disk).slice();
+        const idx=arr.findIndex(pr=>nameMatches(pr.nombre,pieza));
+        if(idx>=0){
+          // ya está: no duplica, solo actualiza peso y conserva el nombre más completo
+          arr[idx]={ ...arr[idx], nombre: (arr[idx].nombre||"").length>=pieza.length?arr[idx].nombre:pieza, pesoGB: data.pesoGB!=null?data.pesoGB:arr[idx].pesoGB };
+        } else {
+          arr.push({ nombre:pieza, pesoGB:data.pesoGB, comentarios:"" });
+        }
+        await upd("discos",disk.id,{proyectos:arr});
+      } else {
+        // el disco aún no existe en el inventario: lo crea con la pieza dentro
+        await add("discos",{ nombre:destName, capacidadGB:0, proyectos:[{nombre:pieza, pesoGB:data.pesoGB, comentarios:""}] });
+        toast(`Disco "${destName}" creado · ponle capacidad en Discos`);
+      }
+    }
+    closeModal(m); toast(isNew?"Registro añadido · sincronizado con Discos":"Registro actualizado · sincronizado con Discos");
   };
   openModal(m);
 }
