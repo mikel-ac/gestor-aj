@@ -38,6 +38,12 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=datetime-local]::
 .dd .ddhead .svg{width:14px;height:14px;color:var(--sec);transition:transform .2s ease;flex:none}
 .dd.open .ddhead .svg{transform:rotate(180deg)}
 .dd .ddval.placeholder{color:var(--ter)}
+.acpop{position:fixed;background:var(--panel2);border:1px solid var(--bord);border-radius:var(--r-sm);padding:5px;z-index:130;box-shadow:0 12px 34px rgba(0,0,0,.5);max-height:230px;overflow:auto;display:none}
+.acpop.open{display:block}
+.acpop .acitem{padding:8px 10px;border-radius:7px;cursor:pointer;font-size:13px}
+.acpop .acitem:hover,.acpop .acitem.sel{background:var(--panel)}
+.acpop .acitem .acsub{font-size:11px;color:var(--ter);margin-top:2px}
+.acpop .achint{padding:7px 10px;font-size:11px;color:var(--ter);border-top:1px solid var(--bord2)}
 .dd .ddlist{position:fixed;background:var(--panel2);border:1px solid var(--bord);border-radius:var(--r-sm);padding:5px;z-index:120;box-shadow:0 12px 34px rgba(0,0,0,.5);max-height:230px;overflow:auto;display:none}
 .dd.open .ddlist{display:block;animation:fade .14s ease}
 .dd .ddopt{padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;color:var(--txt);white-space:nowrap}
@@ -406,7 +412,7 @@ function applyStepsConfig(cfg){
   BACKUP_IDX = PASOS_CFG.findIndex(s=>s.tipo==="backup");
 }
 const CATS = ["Edición","Sonido","Color","Contenido"];
-const APP_VER = "v24-07h · CSV al descargar";
+const APP_VER = "v24-07i · predictor de nombres";
 const TIPOS = ["Pieza completa","Corta YouTube","RRSS","Otro"];
 
 /* ---------- estado ---------- */
@@ -963,6 +969,7 @@ function modalHistorico(r){
   m.querySelector(".dd-proj").replaceWith(ddProj);
   m.querySelector(".dd-disco").replaceWith(ddDisco);
   m.querySelector(".dp-fb").replaceWith(dpFb);
+  autocompletarNombre(m.querySelector(".f-pieza"));
   m.querySelector(".dp-fe").replaceWith(dpFe);
   let env=!!r.enviadoOficina;
   const chk=m.querySelector(".f-env");
@@ -1219,6 +1226,7 @@ function modalProyectoDisco(d, idx){
       <div><label>Comentarios</label><textarea class="f-pc" rows="3" placeholder="Anotaciones concretas de este proyecto…">${ex?esc(ex.comentarios||''):''}</textarea></div>
     </div>
     <div class="mf"><button class="btn cancel">Cancelar</button><button class="btn primary save">${ex?"Guardar":"Añadir"}</button></div></div>`);
+  autocompletarNombre(m.querySelector(".f-pn"));
   m.querySelector(".x").onclick=()=>closeModal(m);
   m.querySelector(".cancel").onclick=()=>closeModal(m);
   m.querySelector(".save").onclick=async()=>{
@@ -1574,13 +1582,13 @@ function openModal(node){
   function closeScrim(){ document.removeEventListener("keydown",onKey,true); scrim.remove(); }
   function onKey(e){
     if(e.key==="Escape"){
-      const openPop=scrim.querySelector(".dppop.open,.dd.open");
+      const openPop=scrim.querySelector(".dppop.open,.dd.open,.acpop.open");
       if(openPop){ openPop.classList.remove("open"); e.stopPropagation(); return; }
       e.stopPropagation(); closeScrim();
       return;
     }
     if(e.key==="Enter"){
-      if(scrim.querySelector(".dppop.open,.dd.open")) return; // let calendar/dropdown handle it
+      if(scrim.querySelector(".dppop.open,.dd.open,.acpop.open")) return; // deja que el calendario/desplegable/predictor lo gestione
       const ae=document.activeElement;
       if(ae && (ae.tagName==="TEXTAREA")) return; // newlines in textareas
       const save=scrim.querySelector(".mf .primary")||scrim.querySelector(".mf .save");
@@ -1604,6 +1612,7 @@ function modalPieza(p){
       <div><label>Otros comentarios</label><textarea class="f-notas" rows="2" placeholder="Notas generales de la pieza…">${p?esc(p.comentarios||''):''}</textarea></div>
     </div>
     <div class="mf"><button class="btn cancel">Cancelar</button><button class="btn primary save">${p?"Guardar":"Crear"}</button></div></div>`);
+  autocompletarNombre(m.querySelector(".f-name"));
   const ddProj=dropdown(["Global","AJMX"], p&&p.proyecto==="AJMX"?"AJMX":"Global");
   m.querySelector(".dd-proj").replaceWith(ddProj);
   const dpDate=datePicker(p&&p.fechaPub?p.fechaPub.slice(0,10):"");
@@ -1867,6 +1876,7 @@ function modalCorte(c){
       <div><label>Anotaciones</label><textarea class="f-notas" rows="3" placeholder="Notas de la pieza…">${c?esc(c.notas||''):''}</textarea></div>
     </div>
     <div class="mf"><button class="btn cancel">Cancelar</button><button class="btn primary save">${c?"Guardar":"Crear"}</button></div></div>`);
+  autocompletarNombre(m.querySelector(".f-pers"));
   const dp=datePicker(c&&c.fecha?c.fecha.slice(0,10):"");
   m.querySelector(".dp-fecha").replaceWith(dp);
   m.querySelector(".x").onclick=()=>closeModal(m);
@@ -2034,6 +2044,68 @@ $("#searchBtn").onclick=()=>modalBuscar();
 document.addEventListener("keydown",e=>{
   if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); if(!document.querySelector("#modalRoot .scrim")) modalBuscar(); }
 });
+
+/* ---------- PREDICTOR DE NOMBRES (reutilizable) ---------- */
+function nombresConocidos(){
+  const out=[];
+  const push=n=>{ if(!n) return; if(!out.some(x=>norm(x)===norm(n))) out.push(n); };
+  state.piezas.forEach(p=>push(p.protagonista));
+  state.discos.forEach(d=>discoProjs(d).forEach(pr=>push(pr.nombre)));
+  state.historico.forEach(h=>push(h.pieza));
+  state.cortes.forEach(c=>push(c.personaje));
+  return out.sort((a,b)=>a.localeCompare(b,"es"));
+}
+function ubicacionCorta(nombre){
+  const ds=discosCon(nombre).map(d=>d.nombre);
+  const rec=backupRecordFor(nombre);
+  const bits=[];
+  if(ds.length) bits.push("en "+ds.join(", "));
+  if(rec) bits.push(rec.enviadoOficina?"enviada a oficina":"backup sin enviar");
+  if(!bits.length) bits.push("aún sin disco ni backup");
+  return bits.join(" · ");
+}
+// Añade sugerencias a un input de texto. Nunca obliga: puedes escribir una variante libremente.
+function autocompletarNombre(input){
+  const pop=el(`<div class="acpop"></div>`);
+  input.parentNode.appendChild(pop);
+  input.setAttribute("autocomplete","off");
+  let items=[], sel=-1;
+  function place(){
+    const r=input.getBoundingClientRect();
+    pop.style.left=r.left+"px"; pop.style.width=r.width+"px";
+    const alto=Math.min(230,pop.scrollHeight||230);
+    pop.style.top=(r.bottom+4+alto>window.innerHeight-8 ? Math.max(8,r.top-4-alto) : r.bottom+4)+"px";
+  }
+  const close=()=>{ pop.classList.remove("open"); sel=-1; };
+  function pintar(){
+    pop.innerHTML="";
+    items.forEach((n,i)=>{
+      const it=el(`<div class="acitem ${i===sel?'sel':''}"><div>${esc(n)}</div><div class="acsub">${esc(ubicacionCorta(n))}</div></div>`);
+      it.onmousedown=e=>{ e.preventDefault(); input.value=n; close(); input.dispatchEvent(new Event("change")); };
+      pop.appendChild(it);
+    });
+    pop.appendChild(el(`<div class="achint">Escribe libremente si es otra charla del mismo invitado.</div>`));
+    pop.classList.add("open"); place();
+  }
+  function buscar(){
+    const q=norm(input.value);
+    if(q.length<2){ close(); return; }
+    items=nombresConocidos().filter(n=>norm(n).includes(q) && norm(n)!==q).slice(0,6);
+    if(!items.length){ close(); return; }
+    sel=-1; pintar();
+  }
+  input.addEventListener("input",buscar);
+  input.addEventListener("focus",buscar);
+  input.addEventListener("blur",()=>setTimeout(close,150));
+  input.addEventListener("keydown",e=>{
+    if(!pop.classList.contains("open")) return;
+    if(e.key==="ArrowDown"){ e.preventDefault(); sel=Math.min(items.length-1,sel+1); pintar(); }
+    else if(e.key==="ArrowUp"){ e.preventDefault(); sel=Math.max(-1,sel-1); pintar(); }
+    else if(e.key==="Enter" && sel>=0){ e.preventDefault(); e.stopPropagation(); input.value=items[sel]; close(); }
+    else if(e.key==="Escape"){ e.stopPropagation(); close(); }
+  });
+  return input;
+}
 
 function preguntarCSV(tipo){
   const m=el(`<div class="modal" style="max-width:380px"><div class="mh"><h2>¿Dónde lo vas a abrir?</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div>
