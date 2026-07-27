@@ -98,7 +98,14 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=datetime-local]::
 #app{display:flex;height:100vh;opacity:0;transition:opacity .4s ease}
 #app.in{opacity:1}
 .rail{width:60px;background:var(--rail);border-right:1px solid var(--bord);display:flex;flex-direction:column;align-items:center;padding:14px 0;flex:none;z-index:20}
-.rail .logo{font-family:var(--disp);font-weight:700;color:var(--teal);font-size:18px;margin-bottom:22px}
+.rail .logo{font-family:var(--disp);font-weight:700;color:var(--teal);font-size:18px;margin-bottom:18px;background:none;border:none;cursor:pointer;line-height:1;padding:2px 4px;border-radius:7px;transition:opacity .2s ease}
+.rail .logo:hover{opacity:.75}
+.rail .railbtn{width:44px;height:44px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;color:var(--ter);transition:color .2s ease,background .2s ease}
+.rail .railbtn .svg{width:21px;height:21px}
+.rail .railbtn:hover{color:var(--txt);background:var(--panel)}
+.rail .railbtn.active{color:var(--teal)}
+.rail .railfoot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rail #searchBtn{margin-bottom:6px}
 .rail nav{display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
 .rail button.nav{width:44px;height:44px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;color:var(--ter);position:relative;transition:color .2s ease,background .2s ease}
 .rail button.nav .svg{width:21px;height:21px}
@@ -108,9 +115,9 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=datetime-local]::
 .rail .tip{position:absolute;left:54px;background:var(--panel2);color:var(--txt);font-size:12px;padding:5px 9px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transform:translateX(-4px);transition:.15s;border:1px solid var(--bord);z-index:30}
 .rail button.nav:hover .tip{opacity:1;transform:translateX(0)}
 .rail .spacer{margin-top:auto}
-.rail .me{width:34px;height:34px;border-radius:50%;background:var(--panel2);overflow:hidden;border:1px solid var(--bord);margin-top:10px}
+.rail .me{width:34px;height:34px;border-radius:50%;background:var(--panel2);overflow:hidden;border:1px solid var(--bord);margin-top:4px}
 .rail .me img{width:100%;height:100%;object-fit:cover}
-#setBtn.active{color:var(--teal)}
+
 
 main{flex:1;overflow-y:auto;padding:22px 26px 60px}
 .view{animation:fade .35s ease}
@@ -340,19 +347,20 @@ tr:hover td{background:var(--panel)}
 <!-- APP -->
 <div id="app" class="hidden">
   <aside class="rail">
-    <div class="logo">AJ</div>
-    <button class="x" id="searchBtn" title="Buscar (⌘K)" style="margin-bottom:6px"><svg class="svg" style="width:18px;height:18px"><use href="#i-search"/></svg></button>
+    <button class="logo" id="logoBtn" title="Ir a Producción">AJ</button>
+    <button class="railbtn" id="searchBtn" title="Buscar (⌘K)"><svg class="svg"><use href="#i-search"/></svg></button>
     <nav>
       <button class="nav active" data-view="prod"><svg class="svg"><use href="#i-prod"/></svg><span class="tip">Producción</span></button>
       <button class="nav" data-view="hist"><svg class="svg"><use href="#i-hist"/></svg><span class="tip">Backup</span></button>
       <button class="nav" data-view="disk"><svg class="svg"><use href="#i-disk"/></svg><span class="tip">Discos</span></button>
       <button class="nav" data-view="corte"><svg class="svg"><use href="#i-bookmark"/></svg><span class="tip">Archivo</span></button>
     </nav>
-    <div class="spacer"></div>
-    <button class="x" id="calBtn" title="Calendario"><svg class="svg" style="width:19px;height:19px"><use href="#i-cal"/></svg></button>
-    <button class="x" id="setBtn" title="Ajustes"><svg class="svg" style="width:19px;height:19px"><use href="#i-gear"/></svg></button>
-    <button class="x" id="logoutBtn" title="Salir"><svg class="svg" style="width:19px;height:19px"><use href="#i-out"/></svg></button>
-    <div class="me" id="meAvatar"></div>
+    <div class="railfoot">
+      <button class="railbtn" id="calBtn" title="Calendario"><svg class="svg"><use href="#i-cal"/></svg></button>
+      <button class="railbtn" id="setBtn" title="Ajustes"><svg class="svg"><use href="#i-gear"/></svg></button>
+      <button class="railbtn" id="logoutBtn" title="Salir"><svg class="svg"><use href="#i-out"/></svg></button>
+      <div class="me" id="meAvatar"></div>
+    </div>
   </aside>
   <main id="main"></main>
 </div>
@@ -412,7 +420,7 @@ function applyStepsConfig(cfg){
   BACKUP_IDX = PASOS_CFG.findIndex(s=>s.tipo==="backup");
 }
 const CATS = ["Edición","Sonido","Color","Contenido"];
-const APP_VER = "v24-07i · predictor de nombres";
+const APP_VER = "v24-07k · rail + llevar por pieza";
 const TIPOS = ["Pieza completa","Corta YouTube","RRSS","Otro"];
 
 /* ---------- estado ---------- */
@@ -583,6 +591,7 @@ function render(){
   $("#calBtn").classList.toggle("active", current==="cal");
 }
 function openDetail(id){ state.sel=id; state.notesOpen=false; noteTab="Todas"; state.detailFrom=(current==="corte")?"corte":"prod"; current="detail"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view===state.detailFrom)); render(); }
+$("#logoBtn").onclick=()=>goProd();
 $("#calBtn").onclick=()=>{ current="cal"; document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active")); render(); };
 $("#setBtn").onclick=()=>{ current="set"; document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active")); render(); };
 
@@ -1069,7 +1078,8 @@ function reorderDiscos(fromId,toId){
   ord.forEach((x,i)=>{ if(x.orden!==i) upd("discos",x.id,{orden:i}); });
 }
 let dragDiscoId=null;
-let diskMode="todos";   // todos | liberar | llevar
+let diskMode="todos";
+let llevarVista="disco";   // disco | pieza   // todos | liberar | llevar
 function viewDisk(){
   const v=el(`<div class="view"></div>`);
   const head=el(`<div class="head"><div><div class="kick">Discos duros</div><h1>Inventario</h1></div></div>`);
@@ -1120,7 +1130,41 @@ function viewDisk(){
   }
 
   if(diskMode==="llevar"){
-    v.appendChild(el(`<div style="font-size:12.5px;color:var(--sec);margin-bottom:14px">Proyectos que <b style="color:var(--amber);font-weight:500">aún no están en la oficina</b>: solo los tienes tú, así que llévate estos discos si te vas a trabajar fuera.</div>`));
+    v.appendChild(el(`<div style="font-size:12.5px;color:var(--sec);margin-bottom:12px">Proyectos que <b style="color:var(--amber);font-weight:500">aún no están en la oficina</b>: solo los tienes tú, así que llévatelos si te vas a trabajar fuera.</div>`));
+    // sub-vista: por disco / por pieza
+    const sub=el(`<div style="display:flex;gap:6px;margin-bottom:14px"></div>`);
+    [{k:"disco",l:"Por disco"},{k:"pieza",l:"Por pieza"}].forEach(o=>{
+      const on=llevarVista===o.k;
+      const b=el(`<button style="font-size:11.5px;padding:5px 12px;border-radius:8px;border:1px solid ${on?'var(--teal)':'var(--bord)'};color:${on?'var(--teal)':'var(--ter)'};background:transparent">${o.l}</button>`);
+      b.onclick=()=>{ llevarVista=o.k; render(); };
+      sub.appendChild(b);
+    });
+    v.appendChild(sub);
+
+    if(llevarVista==="pieza"){
+      // una fila por pieza, con todos los discos donde está
+      const mapa=[];
+      state.discos.forEach(d=>discoProjs(d).forEach(pr=>{
+        const st=projEstado(d,pr);
+        if(!hayQueLlevar(st)) return;
+        const ya=mapa.find(x=>nameMatches(x.nombre,pr.nombre));
+        if(ya){ if(!ya.discos.includes(d.nombre)) ya.discos.push(d.nombre); if(pr.nombre.length<ya.nombre.length) ya.nombre=pr.nombre; }
+        else mapa.push({nombre:pr.nombre, discos:[d.nombre], st});
+      }));
+      if(!mapa.length){ v.appendChild(el(`<div class="empty"><div class="big">Todo enviado</div>No hay proyectos pendientes de enviar a oficina: puedes viajar ligero.</div>`)); return v; }
+      mapa.sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+      v.appendChild(el(`<div style="font-size:11.5px;color:var(--ter);margin-bottom:10px">${mapa.length} pieza${mapa.length===1?"":"s"} · discos implicados: ${[...new Set(mapa.flatMap(x=>x.discos))].join(", ")}</div>`));
+      const lista=el(`<div class="panel" style="padding:6px 17px"></div>`);
+      mapa.forEach((x,i)=>{
+        lista.appendChild(el(`<div style="display:flex;align-items:center;gap:12px;padding:11px 0;${i?"border-top:1px solid var(--bord2)":""}">
+          <span style="flex:1;font-size:14px">${esc(x.nombre)}</span>
+          <span style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">${x.discos.map(dn=>`<span style="font-size:11px;font-family:var(--mono);color:var(--teal);border:1px solid rgba(56,189,176,.35);border-radius:6px;padding:2px 8px;white-space:nowrap">${esc(dn)}</span>`).join("")}</span>
+          <span style="font-size:11px;color:${x.st.col};min-width:96px;text-align:right">${x.st.label}</span></div>`));
+      });
+      v.appendChild(lista);
+      return v;
+    }
+
     let any=false;
     orderedDiscos().forEach(d=>{
       const pend=discoProjs(d).map(pr=>({pr,st:projEstado(d,pr)})).filter(x=>hayQueLlevar(x.st));
@@ -1546,7 +1590,9 @@ function viewSettings(){
     probs.forEach(pb=>{
       const row=el(`<div style="display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-top:1px solid var(--bord2)">
         <span style="color:${pb.col};font-size:11px;padding-top:3px">●</span>
-        <div style="flex:1"><div style="font-size:13px">${esc(pb.texto)}</div><div style="font-size:11.5px;color:var(--ter);margin-top:3px">${esc(pb.pista)}</div></div></div>`);
+        <div style="flex:1"><div style="font-size:13px">${esc(pb.texto)}</div><div style="font-size:11.5px;color:var(--ter);margin-top:3px">${esc(pb.pista)}</div></div>
+        ${pb.accion?`<button class="btn fix" style="padding:5px 11px;font-size:11.5px">${esc(pb.accion.label)}</button>`:""}</div>`);
+      if(pb.accion) row.querySelector(".fix").onclick=()=>pb.accion.fn();
       revOut.appendChild(row);
     });
   };
@@ -1726,10 +1772,30 @@ function modalDisco(d){
   m.querySelector(".save").onclick=async()=>{
     const nombre=m.querySelector(".f-name").value.trim(); if(!nombre){toast("Pon un nombre");return;}
     const data={ nombre, capacidadGB:num(m.querySelector(".f-cap").value), notas:m.querySelector(".f-notas").value.trim() };
-    if(d) await upd("discos",d.id,data); else await add("discos",{...data,proyectos:[]});
+    if(d){
+      const antiguo=d.nombre;
+      await upd("discos",d.id,data);
+      if(antiguo && diskKey(antiguo)!==diskKey(nombre)){
+        const n=await renombrarDiscoEnTodo(antiguo,nombre);
+        closeModal(m); toast(n?`Disco renombrado · ${n} referencia${n===1?"":"s"} actualizada${n===1?"":"s"}`:"Disco renombrado");
+        return;
+      }
+    } else await add("discos",{...data,proyectos:[]});
     closeModal(m); toast(d?"Disco actualizado":"Disco añadido");
   };
   openModal(m);
+}
+
+/* Propaga el nombre de un disco a Backup y a las piezas de Producción */
+async function renombrarDiscoEnTodo(antiguo,nuevo){
+  let n=0;
+  for(const h of state.historico){
+    if(h.disco && diskKey(h.disco)===diskKey(antiguo)){ await upd("historico",h.id,{disco:nuevo}); n++; }
+  }
+  for(const p of state.piezas){
+    if(p.disco && diskKey(p.disco)===diskKey(antiguo)){ await upd("piezas",p.id,{disco:nuevo}); n++; }
+  }
+  return n;
 }
 
 function modalAviso(prefill="",piezaId=""){
@@ -1929,14 +1995,23 @@ function exportDiscosCSV(){
 /* ---------- revisión de coherencia entre Producción / Backup / Discos ---------- */
 function revisarDatos(){
   const out=[];
+  const huerfanos=new Set();
   // 1) piezas terminadas sin registro de backup
   state.piezas.filter(p=>p.archived).forEach(p=>{
     if(!backupRecordFor(p.protagonista)) out.push({col:"var(--red)", texto:`"${p.protagonista}" está terminada pero no tiene registro en Backup`, pista:"Añádelo desde la pestaña Backup"});
   });
   // 2) registros de backup cuyo disco no existe en el inventario
   state.historico.forEach(h=>{
-    if(h.disco && !findDisco(h.disco)) out.push({col:"var(--amber)", texto:`El disco "${h.disco}" aparece en Backup pero no está en el inventario`, pista:`Registro de "${h.pieza}" · créalo en Discos o corrige el nombre`});
+    if(h.disco && !findDisco(h.disco)) huerfanos.add(h.disco);
   });
+  huerfanos.forEach(nom=>{
+    const cuantos=state.historico.filter(h=>h.disco&&diskKey(h.disco)===diskKey(nom)).length;
+    out.push({col:"var(--amber)",
+      texto:`El disco "${nom}" aparece en ${cuantos} registro${cuantos===1?"":"s"} de Backup pero no está en el inventario`,
+      pista:"Puede que lo renombraras: reasígnalo al disco correcto",
+      accion:{label:"Reasignar", fn:()=>modalReasignarDisco(nom)}});
+  });
+
   // 3) registros de backup cuya pieza no aparece en el disco indicado
   state.historico.forEach(h=>{
     const d=h.disco?findDisco(h.disco):null;
@@ -2105,6 +2180,28 @@ function autocompletarNombre(input){
     else if(e.key==="Escape"){ e.stopPropagation(); close(); }
   });
   return input;
+}
+
+function modalReasignarDisco(antiguo){
+  const opciones=orderedDiscos().map(d=>({value:d.nombre,label:d.nombre}));
+  if(!opciones.length){ toast("Primero crea algún disco en el inventario"); return; }
+  const afectados=state.historico.filter(h=>h.disco&&diskKey(h.disco)===diskKey(antiguo)).length
+                + state.piezas.filter(p=>p.disco&&diskKey(p.disco)===diskKey(antiguo)).length;
+  const m=el(`<div class="modal" style="max-width:420px"><div class="mh"><h2>Reasignar "${esc(antiguo)}"</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div style="font-size:12.5px;color:var(--sec)">Se actualizarán ${afectados} referencia${afectados===1?"":"s"} en Backup y Producción.</div>
+      <div><label>Pasa a ser…</label><span class="dd-d"></span></div>
+    </div>
+    <div class="mf"><button class="btn cancel">Cancelar</button><button class="btn primary save">Reasignar</button></div></div>`);
+  const dd=dropdown(opciones, opciones[0].value);
+  m.querySelector(".dd-d").replaceWith(dd);
+  m.querySelector(".x").onclick=()=>closeModal(m);
+  m.querySelector(".cancel").onclick=()=>closeModal(m);
+  m.querySelector(".save").onclick=async()=>{
+    const n=await renombrarDiscoEnTodo(antiguo, dd.getValue());
+    closeModal(m); toast(`${n} referencia${n===1?"":"s"} actualizada${n===1?"":"s"}`);
+  };
+  openModal(m);
 }
 
 function preguntarCSV(tipo){
