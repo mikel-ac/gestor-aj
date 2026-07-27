@@ -145,7 +145,6 @@ h1{font-family:var(--disp);font-size:22px;font-weight:600;letter-spacing:-.3px}
 .pcard.open .expander .svg{transform:rotate(180deg)}
 .detail{max-height:0;overflow:hidden;transition:max-height .35s ease;border-top:1px solid transparent}
 .pcard.open .detail{max-height:1200px;border-top-color:var(--bord)}
-.detail-in{padding:6px 15px 14px}
 
 .step{display:flex;align-items:center;gap:11px;padding:8px 0;border-bottom:1px solid var(--bord2)}
 .step:last-child{border-bottom:none}
@@ -279,7 +278,6 @@ tr:hover td{background:var(--panel)}
   <symbol id="i-prod" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
   <symbol id="i-hist" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></symbol>
   <symbol id="i-disk" viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="6" rx="2"/><circle cx="7.5" cy="17" r="1"/><path d="M5 14 8 4h8l3 10"/></symbol>
-  <symbol id="i-note" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
@@ -288,14 +286,12 @@ tr:hover td{background:var(--panel)}
   <symbol id="i-chevr" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></symbol>
   <symbol id="i-chevl" viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
-  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4"/><path d="M10.3 3.9 1.7 18a2 2 0 0 0 1.7 3h17.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 17h.01"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
-  <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
   <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></symbol>
@@ -319,6 +315,7 @@ tr:hover td{background:var(--panel)}
 <div id="app" class="hidden">
   <aside class="rail">
     <div class="logo">AJ</div>
+    <button class="x" id="searchBtn" title="Buscar (⌘K)" style="margin-bottom:6px"><svg class="svg" style="width:18px;height:18px"><use href="#i-search"/></svg></button>
     <nav>
       <button class="nav active" data-view="prod"><svg class="svg"><use href="#i-prod"/></svg><span class="tip">Producción</span></button>
       <button class="nav" data-view="hist"><svg class="svg"><use href="#i-hist"/></svg><span class="tip">Backup</span></button>
@@ -388,7 +385,7 @@ function applyStepsConfig(cfg){
   BACKUP_IDX = PASOS_CFG.findIndex(s=>s.tipo==="backup");
 }
 const CATS = ["Edición","Sonido","Color","Contenido"];
-const APP_VER = "v24-07b · multi-disco";
+const APP_VER = "v24-07d · buscador + liberar-llevar";
 const TIPOS = ["Pieza completa","Corta YouTube","RRSS","Otro"];
 
 /* ---------- estado ---------- */
@@ -503,7 +500,7 @@ function listen(){
   onSnapshot(col("piezas"), s=>{ state.piezas=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="prod"||current==="detail"||current==="corte")render(); });
   onSnapshot(col("historico"), s=>{ state.historico=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="hist")render(); });
   onSnapshot(col("discos"), s=>{ state.discos=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="disk"||current==="diskDetail"||current==="prod")render(); });
-  onSnapshot(col("notas"), s=>{ state.notas=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="note"||current==="detail")render(); });
+  onSnapshot(col("notas"), s=>{ state.notas=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="detail")render(); });
   onSnapshot(col("listas"), s=>{ state.listas=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="prod")render(); });
   onSnapshot(col("avisos"), s=>{ state.avisos=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="prod")render(); checkAvisos(); });
   onSnapshot(col("alertas"), s=>{ state.alertas=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="prod")render(); });
@@ -551,7 +548,6 @@ function render(){
   if(current==="hist") m.innerHTML="", m.appendChild(viewHist());
   if(current==="disk") m.innerHTML="", m.appendChild(viewDisk());
   if(current==="diskDetail") m.innerHTML="", m.appendChild(viewDiscoDetail());
-  if(current==="note") m.innerHTML="", m.appendChild(viewNote());
   if(current==="set") m.innerHTML="", m.appendChild(viewSettings());
   if(current==="corte") m.innerHTML="", m.appendChild(viewCortes());
   $("#setBtn").classList.toggle("active", current==="set");
@@ -994,6 +990,33 @@ function modalHistorico(r){
 
 /* ============ VIEW: DISCOS ============ */
 const discoProjs = d => Array.isArray(d.proyectos) ? d.proyectos : [];
+
+/* ---------- ¿dónde está cada proyecto y en qué estado? ---------- */
+function backupRecordFor(nombre){
+  const recs=state.historico.filter(h=>nameMatches(h.pieza,nombre));
+  if(!recs.length) return null;
+  return recs.slice().sort((a,b)=>{
+    const ea=a.enviadoOficina?1:0, eb=b.enviadoOficina?1:0;
+    if(ea!==eb) return eb-ea;
+    return (b.fechaBackup||"").localeCompare(a.fechaBackup||"");
+  })[0];
+}
+function discosCon(nombre){ return state.discos.filter(d=>discoProjs(d).some(pr=>nameMatches(pr.nombre,nombre))); }
+// Estado de UNA copia concreta (proyecto pr dentro del disco d)
+function projEstado(d,pr){
+  const rec=backupRecordFor(pr.nombre);
+  if(!rec) return {key:"sinbackup", label:"Sin backup", col:"var(--amber)", tip:"No hay registro de backup de esta pieza"};
+  const esBackupAqui = diskKey(rec.disco)===diskKey(d.nombre);
+  if(esBackupAqui) return rec.enviadoOficina
+    ? {key:"backup", label:"Es el backup", col:"var(--blue)", tip:"Enviada a oficina, pero esta copia es el backup: no la borres"}
+    : {key:"backupsin", label:"Backup · sin enviar", col:"var(--amber)", tip:"Es el backup y aún no está en la oficina"};
+  return rec.enviadoOficina
+    ? {key:"liberable", label:"Liberable", col:"var(--teal)", tip:`Backup en ${rec.disco||"otro disco"} y enviada a oficina`}
+    : {key:"pendiente", label:"Sin enviar", col:"var(--amber)", tip:"Tiene backup pero aún no está en la oficina"};
+}
+const esLiberable = st => st.key==="liberable";
+const hayQueLlevar = st => st.key==="sinbackup"||st.key==="backupsin"||st.key==="pendiente";
+function discoLiberable(d){ return discoProjs(d).reduce((s,pr)=> s + (esLiberable(projEstado(d,pr)) ? num(pr.pesoGB) : 0), 0); }
 const discoUsado = d => discoProjs(d).reduce((s,p)=>s+num(p.pesoGB),0);
 const round1 = n => Math.round((Number(n)||0)*10)/10;
 const norm = s => (s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
@@ -1014,7 +1037,7 @@ function reorderDiscos(fromId,toId){
   ord.forEach((x,i)=>{ if(x.orden!==i) upd("discos",x.id,{orden:i}); });
 }
 let dragDiscoId=null;
-let diskSearch="";
+let diskMode="todos";   // todos | liberar | llevar
 function viewDisk(){
   const v=el(`<div class="view"></div>`);
   const head=el(`<div class="head"><div><div class="kick">Discos duros</div><h1>Inventario</h1></div></div>`);
@@ -1022,37 +1045,79 @@ function viewDisk(){
   head.appendChild(addB); v.appendChild(head);
   if(!state.discos.length){ v.appendChild(el(`<div class="empty"><div class="big">Sin discos todavía</div>Añade tus discos para controlar el espacio libre.</div>`)); return v; }
 
-  // Buscador de proyectos / protagonistas
-  const search=el(`<div style="margin-bottom:14px"><input class="f-dsearch" placeholder="Buscar proyecto" value="${esc(diskSearch)}" style="width:100%"></div>`);
-  const results=el(`<div></div>`);
-  function runSearch(q){
-    diskSearch=q; results.innerHTML="";
-    q=q.trim().toLowerCase(); if(!q){ g.style.display=""; hint.style.display=""; return; }
-    g.style.display="none"; hint.style.display="none";
-    const hits=[];
-    state.discos.forEach(d=>discoProjs(d).forEach(pr=>{ if((pr.nombre||"").toLowerCase().includes(q)) hits.push({d,pr}); }));
-    if(!hits.length){ results.appendChild(el(`<div style="font-size:12.5px;color:var(--ter);padding:6px 2px">Sin resultados.</div>`)); return; }
-    hits.forEach(h=>{
-      const row=el(`<div class="panel" style="padding:11px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer">
-        <div style="flex:1"><div style="font-size:13.5px">${esc(h.pr.nombre)}</div><div style="font-size:11.5px;color:var(--sec);margin-top:2px">en <b style="color:var(--teal);font-weight:500">${esc(h.d.nombre)}</b>${h.pr.pesoGB!=null?` · ${fmtSize(h.pr.pesoGB)}`:''}</div></div>
-        <svg class="svg" style="width:15px;height:15px;color:var(--ter)"><use href="#i-chevr"/></svg></div>`);
-      row.onclick=()=>openDisco(h.d.id);
-      results.appendChild(row);
-    });
-  }
-  search.querySelector(".f-dsearch").oninput=e=>runSearch(e.target.value);
-  v.appendChild(search); v.appendChild(results);
+  // Modos
+  const modes=[{k:"todos",l:"Inventario"},{k:"liberar",l:"Puedo liberar"},{k:"llevar",l:"Debo llevarme"}];
+  const mr=el(`<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px"></div>`);
+  modes.forEach(mo=>{
+    const on=diskMode===mo.k;
+    const b=el(`<button style="font-size:12px;padding:6px 13px;border-radius:9px;border:1px solid ${on?'var(--teal)':'var(--bord)'};color:${on?'var(--teal)':'var(--sec)'};background:transparent">${mo.l}</button>`);
+    b.onclick=()=>{ diskMode=mo.k; render(); };
+    mr.appendChild(b);
+  });
+  v.appendChild(mr);
 
-  const hint = state.discos.length>1 ? el(`<div style="font-size:11.5px;color:var(--ter);margin-bottom:10px">Arrastra los discos para reordenarlos a tu gusto.</div>`) : el(`<div style="display:none"></div>`);
-  v.appendChild(hint);
+  if(diskMode==="liberar"){
+    const total=state.discos.reduce((s,d)=>s+discoLiberable(d),0);
+    v.appendChild(el(`<div style="font-size:12.5px;color:var(--sec);margin-bottom:14px">Copias de trabajo cuyo backup ya está hecho <b style="color:var(--teal);font-weight:500">y enviado a oficina</b>: puedes borrarlas para hacer sitio. ${total>0?`En total liberarías <b style="color:var(--teal);font-weight:500">${fmtSize(total)}</b>.`:""}</div>`));
+    let any=false;
+    orderedDiscos().forEach(d=>{
+      const libres=discoProjs(d).map((pr,i)=>({pr,i,st:projEstado(d,pr)})).filter(x=>esLiberable(x.st));
+      if(!libres.length) return; any=true;
+      const gain=libres.reduce((s,x)=>s+num(x.pr.pesoGB),0);
+      const card=el(`<div class="panel" style="padding:15px 17px;margin-bottom:11px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px">
+          <span style="font-size:15px;font-weight:600;font-family:var(--disp)">${esc(d.nombre)}</span>
+          <span style="font-size:12.5px;color:var(--teal)">liberarías ${fmtSize(gain)}</span></div></div>`);
+      libres.forEach(x=>{
+        const rec=backupRecordFor(x.pr.nombre);
+        const row=el(`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--bord2)">
+          <span style="flex:1;font-size:13px">${esc(x.pr.nombre)}</span>
+          <span class="mono" style="font-size:11.5px;color:var(--sec)">${x.pr.pesoGB!=null?fmtSize(x.pr.pesoGB):"—"}</span>
+          <span style="font-size:11px;color:var(--ter)">backup en ${esc(rec&&rec.disco?rec.disco:"—")}</span>
+          <button class="btn rm" style="padding:5px 10px;font-size:11.5px">Ya la he borrado</button></div>`);
+        row.querySelector(".rm").onclick=()=>{
+          if(!confirm(`¿Quitar "${x.pr.nombre}" de ${d.nombre}?\n\nEsto solo actualiza el inventario: el archivo lo borras tú en el disco.`)) return;
+          const arr=discoProjs(d).slice(); arr.splice(x.i,1); upd("discos",d.id,{proyectos:arr});
+        };
+        card.appendChild(row);
+      });
+      v.appendChild(card);
+    });
+    if(!any) v.appendChild(el(`<div class="empty"><div class="big">Nada que liberar</div>No hay copias de trabajo con backup hecho y enviado a oficina.</div>`));
+    return v;
+  }
+
+  if(diskMode==="llevar"){
+    v.appendChild(el(`<div style="font-size:12.5px;color:var(--sec);margin-bottom:14px">Proyectos que <b style="color:var(--amber);font-weight:500">aún no están en la oficina</b>: solo los tienes tú, así que llévate estos discos si te vas a trabajar fuera.</div>`));
+    let any=false;
+    orderedDiscos().forEach(d=>{
+      const pend=discoProjs(d).map(pr=>({pr,st:projEstado(d,pr)})).filter(x=>hayQueLlevar(x.st));
+      if(!pend.length) return; any=true;
+      const card=el(`<div class="panel" style="padding:15px 17px;margin-bottom:11px;border-left:3px solid var(--amber)">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px">
+          <span style="font-size:15px;font-weight:600;font-family:var(--disp)">${esc(d.nombre)}</span>
+          <span style="font-size:12.5px;color:var(--amber)">${pend.length} sin enviar</span></div></div>`);
+      pend.forEach(x=>{
+        card.appendChild(el(`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--bord2)">
+          <span style="flex:1;font-size:13px">${esc(x.pr.nombre)}</span>
+          <span style="font-size:11px;color:${x.st.col}">${x.st.label}</span></div>`));
+      });
+      v.appendChild(card);
+    });
+    if(!any) v.appendChild(el(`<div class="empty"><div class="big">Todo enviado</div>No hay proyectos pendientes de enviar a oficina: puedes viajar ligero.</div>`));
+    return v;
+  }
+
+  if(state.discos.length>1) v.appendChild(el(`<div style="font-size:11.5px;color:var(--ter);margin-bottom:10px">Arrastra los discos para reordenarlos a tu gusto.</div>`));
   const g=el(`<div class="grid2"></div>`);
   orderedDiscos().forEach(d=>{
     const cap=num(d.capacidadGB), used=discoUsado(d), free=Math.max(0,cap-used), pct=discoPct(used,cap);
     const col = pct>=90?"var(--red)":pct>=70?"var(--amber)":"var(--teal)";
     const np=discoProjs(d).length;
+    const lib=discoLiberable(d);
     const card=el(`<div class="panel disk" draggable="true" style="cursor:pointer">
       <div class="dtop"><span class="dname"><svg class="svg grip" style="width:13px;height:13px;color:var(--ter);margin-right:7px;cursor:grab;vertical-align:-1px"><use href="#i-grip"/></svg>${esc(d.nombre)}</span><span class="free">${fmtSize(free)} libres</span></div>
-      <div class="projs">${np} proyecto${np===1?'':'s'}</div>
+      <div class="projs">${np} proyecto${np===1?'':'s'}${lib>0?` · <span style="color:var(--teal)">${fmtSize(lib)} liberables</span>`:''}</div>
       <div class="track"><div class="fill" style="width:${pct}%;background:${col}"></div></div>
       <div class="num"><span>${fmtSize(used)} / ${fmtSize(cap)}</span><span>${pct}%</span></div>
     </div>`);
@@ -1065,7 +1130,6 @@ function viewDisk(){
     g.appendChild(card);
   });
   v.appendChild(g);
-  if(diskSearch.trim()) runSearch(diskSearch);
   return v;
 }
 
@@ -1098,9 +1162,11 @@ function viewDiscoDetail(){
   const list=el(`<div></div>`);
   if(!projs.length) list.appendChild(el(`<div style="font-size:12px;color:var(--ter)">Aún no hay proyectos. Añade el primero.</div>`));
   projs.forEach((pr,i)=>{
+    const st=projEstado(d,pr);
     const row=el(`<div style="padding:9px 0;border-bottom:1px solid var(--bord2)">
       <div style="display:flex;align-items:center;gap:10px">
         <span style="flex:1;font-size:13.5px">${esc(pr.nombre||"Sin nombre")}</span>
+        <span title="${esc(st.tip)}" style="font-size:10px;font-family:var(--mono);color:${st.col};border:1px solid ${st.col}59;border-radius:6px;padding:2px 7px;white-space:nowrap">${st.label}</span>
         <span class="mono" style="font-size:12px;color:var(--sec)">${pr.pesoGB!=null?fmtSize(pr.pesoGB):"—"}</span>
         <button class="x ed" style="width:28px;height:28px"><svg class="svg" style="width:14px;height:14px"><use href="#i-edit"/></svg></button>
         <button class="x rm" style="width:28px;height:28px"><svg class="svg" style="width:14px;height:14px"><use href="#i-trash"/></svg></button></div>
@@ -1142,35 +1208,6 @@ function modalProyectoDisco(d, idx){
 }
 
 /* ============ VIEW: NOTAS ============ */
-let noteFilter="";
-function viewNote(){
-  const v=el(`<div class="view"></div>`);
-  const head=el(`<div class="head"><div><div class="kick">Notas de revisión</div><h1>${state.notas.length} nota${state.notas.length===1?"":"s"}</h1></div></div>`);
-  const ca=el(`<button class="btn primary"><svg class="svg"><use href="#i-copy"/></svg>Copiar todas</button>`);
-  ca.onclick=()=>{ const list=filteredNotes(); if(!list.length){toast("No hay notas");return;} copy(list.map(formatNote).join("\n\n———\n\n")); };
-  head.appendChild(ca); v.appendChild(head);
-  const chips=el(`<div class="chips" style="margin-bottom:14px"><span class="chip ${noteFilter===""?'sel':''}" style="color:var(--txt)" data-c="">Todas</span>${CATS.map(c=>`<span class="chip ${noteFilter===c?'sel':''}" data-c="${c}">${c}</span>`).join("")}</div>`);
-  chips.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{noteFilter=ch.dataset.c;render();});
-  v.appendChild(chips);
-  const list=filteredNotes();
-  if(!list.length){ v.appendChild(el(`<div class="empty"><div class="big">Sin notas</div>Apunta notas desde el panel de Producción.</div>`)); return v; }
-  const stack=el(`<div class="stack"></div>`);
-  list.forEach(n=>{
-    const c=CATS.includes(n.categoria)?n.categoria:"Edición";
-    const card=el(`<div class="panel notecard">
-      <div class="ntop"><span class="chip sel" data-c="${c}" style="cursor:default">${esc(n.categoria||"")}</span>
-        <span class="tipo">${esc(n.tipo||"")}${n.pieza?` · ${esc(n.pieza)}`:""}</span>
-        <span class="tc">${esc(n.tc||"")}</span>
-        <span class="acts"><button class="cp"><svg class="svg"><use href="#i-copy"/></svg>copiar</button><button class="rm"><svg class="svg"><use href="#i-trash"/></svg></button></span></div>
-      <div class="txt">${esc(n.texto||"")}</div></div>`);
-    card.querySelector(".cp").onclick=()=>copy(formatNote(n));
-    card.querySelector(".rm").onclick=()=>del("notas",n.id);
-    stack.appendChild(card);
-  });
-  v.appendChild(stack); return v;
-}
-function filteredNotes(){ let l=state.notas.slice().reverse(); if(noteFilter) l=l.filter(n=>n.categoria===noteFilter); return l; }
-
 /* ============ VIEW: ARCHIVO ============ */
 function viewCortes(){
   const v=el(`<div class="view"></div>`);
@@ -1333,6 +1370,36 @@ function viewSettings(){
   const addT=el(`<button class="btn" style="margin-top:4px"><svg class="svg"><use href="#i-plus"/></svg>Añadir plantilla</button>`);
   addT.onclick=()=>modalPlantilla();
   tc.appendChild(tb); tc.appendChild(addT); v.appendChild(tc);
+  // Revisión de datos
+  const rev=el(`<div class="panel" style="margin-top:14px"><div class="ph">Revisión de datos</div><div style="font-size:12px;color:var(--sec);margin:6px 0 12px">Busca descuadres entre Producción, Backup y Discos.</div></div>`);
+  const revOut=el(`<div></div>`);
+  const revBtn=el(`<button class="btn"><svg class="svg"><use href="#i-check"/></svg>Revisar ahora</button>`);
+  revBtn.onclick=()=>{
+    revOut.innerHTML="";
+    const probs=revisarDatos();
+    if(!probs.length){ revOut.appendChild(el(`<div style="font-size:12.5px;color:var(--teal);margin-top:12px">Todo cuadra. Sin incoherencias.</div>`)); return; }
+    revOut.appendChild(el(`<div style="font-size:12px;color:var(--sec);margin:12px 0 8px">${probs.length} cosa${probs.length===1?"":"s"} que revisar:</div>`));
+    probs.forEach(pb=>{
+      const row=el(`<div style="display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-top:1px solid var(--bord2)">
+        <span style="color:${pb.col};font-size:11px;padding-top:3px">●</span>
+        <div style="flex:1"><div style="font-size:13px">${esc(pb.texto)}</div><div style="font-size:11.5px;color:var(--ter);margin-top:3px">${esc(pb.pista)}</div></div></div>`);
+      revOut.appendChild(row);
+    });
+  };
+  rev.appendChild(revBtn); rev.appendChild(revOut); v.appendChild(rev);
+
+  // Copia de seguridad / exportación
+  const ex=el(`<div class="panel" style="margin-top:14px"><div class="ph">Copia de seguridad</div><div style="font-size:12px;color:var(--sec);margin:6px 0 12px">Descarga tus datos por si algún día quieres archivarlos o consultarlos fuera de la app.</div></div>`);
+  const exRow=el(`<div style="display:flex;gap:8px;flex-wrap:wrap"></div>`);
+  const bJson=el(`<button class="btn"><svg class="svg"><use href="#i-copy"/></svg>Todo (JSON)</button>`);
+  bJson.onclick=()=>exportJSON();
+  const bBk=el(`<button class="btn"><svg class="svg"><use href="#i-hist"/></svg>Backup (CSV)</button>`);
+  bBk.onclick=()=>exportBackupCSV();
+  const bDk=el(`<button class="btn"><svg class="svg"><use href="#i-disk"/></svg>Discos (CSV)</button>`);
+  bDk.onclick=()=>exportDiscosCSV();
+  exRow.appendChild(bJson); exRow.appendChild(bBk); exRow.appendChild(bDk);
+  ex.appendChild(exRow); v.appendChild(ex);
+
   v.appendChild(el(`<div style="margin-top:18px;font-family:var(--mono);font-size:10.5px;color:var(--ter);text-align:right">${APP_VER}</div>`));
 
   return v;
@@ -1527,48 +1594,7 @@ function modalAviso(prefill="",piezaId=""){
   openModal(m);
 }
 
-function modalListas(){
-  const m=el(`<div class="modal"><div class="mh"><h2>Listas de email</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div><div class="mb body"></div>
-    <div class="mf"><button class="btn primary addnew"><svg class="svg"><use href="#i-plus"/></svg>Añadir lista</button></div></div>`);
-  const body=m.querySelector(".body");
-  function row(l){
-    const r=el(`<div style="border:1px solid var(--bord);border-radius:var(--r-sm);padding:11px">
-      <input class="ln" placeholder="Nombre del grupo" value="${l?esc(l.nombre):''}" style="margin-bottom:7px">
-      <textarea class="le" rows="2" placeholder="emails separados por comas">${l?esc(l.emails||''):''}</textarea>
-      <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:7px">
-        ${l?'<button class="btn del" style="color:var(--ter)"><svg class="svg"><use href="#i-trash"/></svg></button>':''}
-        <button class="btn primary sv">Guardar</button></div></div>`);
-    r.querySelector(".sv").onclick=async()=>{ const data={nombre:r.querySelector(".ln").value.trim(),emails:r.querySelector(".le").value.trim()}; if(!data.nombre){toast("Pon un nombre");return;} if(l)await upd("listas",l.id,data); else{await add("listas",data); r.remove();} toast("Guardado"); };
-    if(l) r.querySelector(".del").onclick=()=>{ if(confirm("¿Borrar esta lista?")){ del("listas",l.id); r.remove(); } };
-    return r;
-  }
-  state.listas.forEach(l=>body.appendChild(row(l)));
-  if(!state.listas.length) body.appendChild(el(`<div style="font-size:12px;color:var(--ter)">Crea grupos como "Equipo de sonido" o "Revisores oficina".</div>`));
-  m.querySelector(".addnew").onclick=()=>body.appendChild(row(null));
-  m.querySelector(".x").onclick=()=>closeModal(m);
-  openModal(m);
-}
-
 /* ---------- avisos: notificación mientras la app está abierta ---------- */
-function modalAlerta(){
-  const m=el(`<div class="modal"><div class="mh"><h2>Nueva alerta</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div>
-    <div class="mb">
-      <div><label>¿Qué tienes que vigilar?</label><input class="f-txt" placeholder="ej. Disco LACIE_04 casi lleno"></div>
-      <div><label>Nivel</label><span class="dd-niv"></span></div>
-    </div>
-    <div class="mf"><button class="btn cancel">Cancelar</button><button class="btn primary save">Crear alerta</button></div></div>`);
-  const ddNiv=dropdown([{value:"info",label:"Info"},{value:"aviso",label:"Aviso"},{value:"urgente",label:"Urgente"}], "aviso");
-  m.querySelector(".dd-niv").replaceWith(ddNiv);
-  m.querySelector(".x").onclick=()=>closeModal(m);
-  m.querySelector(".cancel").onclick=()=>closeModal(m);
-  m.querySelector(".save").onclick=async()=>{
-    const txt=m.querySelector(".f-txt").value.trim(); if(!txt){toast("Escribe la alerta");return;}
-    await add("alertas",{ texto:txt, nivel:ddNiv.getValue() });
-    closeModal(m); toast("Alerta creada");
-  };
-  openModal(m);
-}
-
 function modalNota(n){
   const m=el(`<div class="modal"><div class="mh"><h2>Editar nota</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div>
     <div class="mb">
@@ -1700,6 +1726,158 @@ function modalCorte(c){
 }
 
 let alarmShowing=false;
+/* ---------- exportación / copia de seguridad ---------- */
+function downloadFile(name, text, mime){
+  const blob=new Blob([text],{type:mime+";charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast("Descargado: "+name);
+}
+const stamp=()=>{ const d=new Date(), p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
+const csvCell=v=>{ const s=(v==null?"":String(v)); return /[";\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
+const csvRows=rows=>"\uFEFF"+rows.map(r=>r.map(csvCell).join(";")).join("\n");
+function exportJSON(){
+  const data={ exportado:new Date().toISOString(), version:APP_VER,
+    piezas:state.piezas, historico:state.historico, discos:state.discos, notas:state.notas,
+    listas:state.listas, plantillas:state.plantillas, cortes:state.cortes, avisos:state.avisos, pasos:PASOS_CFG };
+  downloadFile(`AJ_gestor_${stamp()}.json`, JSON.stringify(data,null,2), "application/json");
+}
+function exportBackupCSV(){
+  const rows=[["Pieza","Proyecto","Disco","Peso (GB)","Fecha backup","Enviada a oficina","Fecha envío"]];
+  state.historico.forEach(h=>rows.push([h.pieza,h.proyecto,h.disco,h.pesoGB!=null?h.pesoGB:"",h.fechaBackup?fmtDateY(h.fechaBackup):"",h.enviadoOficina?"Sí":"No",h.fechaEnvio?fmtDateY(h.fechaEnvio):""]));
+  downloadFile(`AJ_backup_${stamp()}.csv`, csvRows(rows), "text/csv");
+}
+function exportDiscosCSV(){
+  const rows=[["Disco","Capacidad (GB)","Usado (GB)","Libre (GB)","Proyecto","Peso (GB)","Comentarios"]];
+  orderedDiscos().forEach(d=>{
+    const cap=num(d.capacidadGB), used=discoUsado(d);
+    const projs=discoProjs(d);
+    if(!projs.length) rows.push([d.nombre,cap,round1(used),round1(Math.max(0,cap-used)),"","",""]);
+    projs.forEach(pr=>rows.push([d.nombre,cap,round1(used),round1(Math.max(0,cap-used)),pr.nombre,pr.pesoGB!=null?pr.pesoGB:"",pr.comentarios||""]));
+  });
+  downloadFile(`AJ_discos_${stamp()}.csv`, csvRows(rows), "text/csv");
+}
+
+/* ---------- revisión de coherencia entre Producción / Backup / Discos ---------- */
+function revisarDatos(){
+  const out=[];
+  // 1) piezas terminadas sin registro de backup
+  state.piezas.filter(p=>p.archived).forEach(p=>{
+    if(!backupRecordFor(p.protagonista)) out.push({col:"var(--red)", texto:`"${p.protagonista}" está terminada pero no tiene registro en Backup`, pista:"Añádelo desde la pestaña Backup"});
+  });
+  // 2) registros de backup cuyo disco no existe en el inventario
+  state.historico.forEach(h=>{
+    if(h.disco && !findDisco(h.disco)) out.push({col:"var(--amber)", texto:`El disco "${h.disco}" aparece en Backup pero no está en el inventario`, pista:`Registro de "${h.pieza}" · créalo en Discos o corrige el nombre`});
+  });
+  // 3) registros de backup cuya pieza no aparece en el disco indicado
+  state.historico.forEach(h=>{
+    const d=h.disco?findDisco(h.disco):null;
+    if(d && !discoProjs(d).some(pr=>nameMatches(pr.nombre,h.pieza)))
+      out.push({col:"var(--amber)", texto:`"${h.pieza}" consta en Backup en ${d.nombre}, pero no figura dentro de ese disco`, pista:"Añádelo al disco o revisa el nombre"});
+  });
+  // 4) proyectos duplicados dentro del mismo disco
+  state.discos.forEach(d=>{
+    const vistos=[];
+    discoProjs(d).forEach(pr=>{
+      if(vistos.some(v=>nameMatches(v,pr.nombre))) out.push({col:"var(--amber)", texto:`"${pr.nombre}" aparece dos veces en ${d.nombre}`, pista:"Falsea el espacio usado: elimina el duplicado"});
+      else vistos.push(pr.nombre);
+    });
+  });
+  // 5) discos sin capacidad definida
+  state.discos.forEach(d=>{ if(!num(d.capacidadGB)) out.push({col:"var(--ter)", texto:`El disco "${d.nombre}" no tiene capacidad definida`, pista:"Sin capacidad no se puede calcular el espacio libre"}); });
+  // 6) proyectos en disco sin ningún registro de backup ni pieza activa
+  state.discos.forEach(d=>{
+    discoProjs(d).forEach(pr=>{
+      const enProd=state.piezas.some(p=>!p.archived && nameMatches(p.protagonista,pr.nombre));
+      if(!backupRecordFor(pr.nombre) && !enProd)
+        out.push({col:"var(--ter)", texto:`"${pr.nombre}" ocupa ${pr.pesoGB!=null?fmtSize(pr.pesoGB):"espacio"} en ${d.nombre} sin backup registrado`, pista:"Ni está en producción ni consta en Backup"});
+    });
+  });
+  return out;
+}
+
+/* ---------- BUSCADOR GLOBAL ---------- */
+function modalBuscar(){
+  const m=el(`<div class="modal" style="max-width:620px">
+    <div class="mh"><h2>Buscar</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <input class="f-q" placeholder="Nombre del proyecto, protagonista o texto de una nota…" autocomplete="off">
+      <div class="res" style="max-height:52vh;overflow:auto;margin-top:4px"></div>
+    </div></div>`);
+  const res=m.querySelector(".res");
+  const inp=m.querySelector(".f-q");
+  function ubicacionHTML(nombre){
+    const discos=discosCon(nombre);
+    const rec=backupRecordFor(nombre);
+    const chips=discos.map(d=>{
+      const pr=discoProjs(d).find(x=>nameMatches(x.nombre,nombre));
+      const st=projEstado(d,pr);
+      return `<span style="font-size:11px;color:${st.col};border:1px solid ${st.col}59;border-radius:6px;padding:2px 8px;white-space:nowrap"><b style="font-weight:500">${esc(d.nombre)}</b> · ${st.label}</span>`;
+    }).join("");
+    let bk="";
+    if(rec){
+      bk = rec.enviadoOficina
+        ? `<div style="font-size:11.5px;color:var(--teal);margin-top:6px">Enviada a oficina${rec.fechaEnvio?" el "+fmtDateY(rec.fechaEnvio):""}</div>`
+        : `<div style="font-size:11.5px;color:var(--amber);margin-top:6px">Sin enviar a oficina · solo la tienes tú</div>`;
+    } else {
+      bk = `<div style="font-size:11.5px;color:var(--ter);margin-top:6px">Sin registro de backup</div>`;
+    }
+    return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${chips||'<span style="font-size:11.5px;color:var(--ter)">No aparece en ningún disco</span>'}</div>${bk}`;
+  }
+  function run(q){
+    res.innerHTML=""; q=q.trim(); if(!q){ res.appendChild(el(`<div style="font-size:12.5px;color:var(--ter);padding:10px 2px">Escribe para buscar en piezas, discos, backup y notas.</div>`)); return; }
+    // 1) proyectos (unión de piezas + proyectos en discos + registros de backup)
+    const nombres=[];
+    const push=n=>{
+      if(!n) return;
+      const i=nombres.findIndex(x=>nameMatches(x,n));
+      if(i>=0){ if(n.length<nombres[i].length) nombres[i]=n; return; }  // conserva el nombre más limpio
+      nombres.push(n);
+    };
+    state.piezas.forEach(p=>push(p.protagonista));
+    state.discos.forEach(d=>discoProjs(d).forEach(pr=>push(pr.nombre)));
+    state.historico.forEach(h=>push(h.pieza));
+    const hits=nombres.filter(n=>norm(n).includes(norm(q)));
+    if(hits.length){
+      res.appendChild(el(`<div class="ph" style="margin:10px 0 8px">Proyectos · ${hits.length}</div>`));
+      hits.slice(0,12).forEach(n=>{
+        const pieza=state.piezas.find(p=>nameMatches(p.protagonista,n));
+        const card=el(`<div class="panel" style="padding:12px 14px;margin-bottom:8px;${pieza?'cursor:pointer':''}">
+          <div style="display:flex;align-items:center;gap:9px">
+            <span style="font-size:14px;font-weight:600;flex:1">${esc(n)}</span>
+            ${pieza?`<span class="tag" style="color:${pieza.archived?'var(--sec)':'var(--teal)'}">${pieza.archived?'terminada':'en producción'}</span>`:''}
+          </div>${ubicacionHTML(n)}</div>`);
+        if(pieza) card.onclick=()=>{ closeModal(m); openDetail(pieza.id); };
+        res.appendChild(card);
+      });
+    }
+    // 2) notas
+    const notas=state.notas.filter(x=>norm(x.texto).includes(norm(q)));
+    if(notas.length){
+      res.appendChild(el(`<div class="ph" style="margin:14px 0 8px">Notas · ${notas.length}</div>`));
+      notas.slice(0,8).forEach(nt=>{
+        const pieza=state.piezas.find(p=>p.id===nt.piezaId);
+        const card=el(`<div class="panel" style="padding:11px 13px;margin-bottom:7px;${pieza?'cursor:pointer':''}">
+          <div style="font-size:12.5px;line-height:1.45">${esc(nt.texto)}</div>
+          <div style="font-size:11px;color:var(--ter);margin-top:5px;font-family:var(--mono)">${esc(nt.pieza||"")}${nt.tc?" · "+esc(nt.tc):""}${nt.tipo?" · "+esc(nt.tipo):""}</div></div>`);
+        if(pieza) card.onclick=()=>{ closeModal(m); openDetail(pieza.id); };
+        res.appendChild(card);
+      });
+    }
+    if(!hits.length && !notas.length) res.appendChild(el(`<div style="font-size:12.5px;color:var(--ter);padding:10px 2px">Sin resultados para "${esc(q)}".</div>`));
+  }
+  inp.oninput=e=>run(e.target.value);
+  m.querySelector(".x").onclick=()=>closeModal(m);
+  run("");
+  openModal(m);
+  setTimeout(()=>inp.focus(),30);
+}
+$("#searchBtn").onclick=()=>modalBuscar();
+document.addEventListener("keydown",e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); if(!document.querySelector("#modalRoot .scrim")) modalBuscar(); }
+});
+
 function checkAvisos(){
   if(alarmShowing) return;
   const now=Date.now();
