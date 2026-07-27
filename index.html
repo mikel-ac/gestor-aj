@@ -265,6 +265,26 @@ tr:hover td{background:var(--panel)}
 .spin{width:34px;height:34px;border:3px solid var(--pend);border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
+/* ---------- CALENDARIO ---------- */
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calwd{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;color:var(--ter);text-align:center;padding-bottom:4px}
+.calcell{background:var(--panel);border:1px solid var(--bord);border-radius:9px;min-height:92px;padding:7px 8px;cursor:pointer;transition:border-color .15s,background .15s;overflow:hidden}
+.calcell:hover{border-color:rgba(255,255,255,.22)}
+.calcell.out{background:transparent;border:none;cursor:default}
+.calcell .cnum{font-family:var(--mono);font-size:12px;color:var(--sec);margin-bottom:5px}
+.calcell.today{border-color:var(--teal)}
+.calcell.today .cnum{color:var(--teal);font-weight:600}
+.calcell.vac{background:rgba(155,140,240,.13);border-color:rgba(155,140,240,.4)}
+.calcell.fest{background:rgba(230,162,60,.11);border-color:rgba(230,162,60,.35)}
+.calcell .cmark{font-family:var(--mono);font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--pur);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calcell.fest .cmark{color:var(--amber)}
+.calcell .cpub{font-size:11px;background:rgba(56,189,176,.16);color:var(--teal);border-radius:5px;padding:2px 6px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){
+  .calcell{min-height:64px;padding:5px;border-radius:7px}
+  .calcell .cpub{font-size:9.5px;padding:1px 4px}
+  .calcell .cmark{font-size:8.5px}
+  .calgrid{gap:4px}
+}
 @media(max-width:760px){
   .cockpit{grid-template-columns:1fr}
   main{padding:16px 14px 70px}
@@ -323,6 +343,7 @@ tr:hover td{background:var(--panel)}
       <button class="nav" data-view="corte"><svg class="svg"><use href="#i-bookmark"/></svg><span class="tip">Archivo</span></button>
     </nav>
     <div class="spacer"></div>
+    <button class="x" id="calBtn" title="Calendario"><svg class="svg" style="width:19px;height:19px"><use href="#i-cal"/></svg></button>
     <button class="x" id="setBtn" title="Ajustes"><svg class="svg" style="width:19px;height:19px"><use href="#i-gear"/></svg></button>
     <button class="x" id="logoutBtn" title="Salir"><svg class="svg" style="width:19px;height:19px"><use href="#i-out"/></svg></button>
     <div class="me" id="meAvatar"></div>
@@ -385,11 +406,11 @@ function applyStepsConfig(cfg){
   BACKUP_IDX = PASOS_CFG.findIndex(s=>s.tipo==="backup");
 }
 const CATS = ["Edición","Sonido","Color","Contenido"];
-const APP_VER = "v24-07d · buscador + liberar-llevar";
+const APP_VER = "v24-07f · festivos Madrid";
 const TIPOS = ["Pieza completa","Corta YouTube","RRSS","Otro"];
 
 /* ---------- estado ---------- */
-const state = { piezas:[], historico:[], discos:[], notas:[], listas:[], avisos:[], alertas:[], plantillas:[], cortes:[], sel:null, selDisco:null, stepsCfgId:null, notesOpen:false };
+const state = { piezas:[], historico:[], discos:[], notas:[], listas:[], avisos:[], alertas:[], plantillas:[], cortes:[], calendario:[], sel:null, selDisco:null, stepsCfgId:null, vacTotal:24, notesOpen:false };
 let current = "prod";
 const $ = s => document.querySelector(s);
 const el = (h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild;};
@@ -506,7 +527,8 @@ function listen(){
   onSnapshot(col("alertas"), s=>{ state.alertas=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="prod")render(); });
   onSnapshot(col("plantillas"), s=>{ state.plantillas=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="prod"||current==="set")render(); });
   onSnapshot(col("cortes"), s=>{ state.cortes=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="corte")render(); });
-  onSnapshot(col("config"), s=>{ const d=s.docs[0]; state.stepsCfgId=d?d.id:null; applyStepsConfig(d?d.data():null); if(current==="prod"||current==="detail"||current==="set")render(); });
+  onSnapshot(col("config"), s=>{ const d=s.docs[0]; state.stepsCfgId=d?d.id:null; const cfg=d?d.data():null; applyStepsConfig(cfg); if(cfg&&cfg.vacTotal!=null) state.vacTotal=num(cfg.vacTotal)||24; if(current==="prod"||current==="detail"||current==="set"||current==="cal")render(); });
+  onSnapshot(col("calendario"), s=>{ state.calendario=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="cal")render(); });
 }
 
 /* ============ AUTH ============ */
@@ -549,10 +571,13 @@ function render(){
   if(current==="disk") m.innerHTML="", m.appendChild(viewDisk());
   if(current==="diskDetail") m.innerHTML="", m.appendChild(viewDiscoDetail());
   if(current==="set") m.innerHTML="", m.appendChild(viewSettings());
+  if(current==="cal") m.innerHTML="", m.appendChild(viewCalendario());
   if(current==="corte") m.innerHTML="", m.appendChild(viewCortes());
   $("#setBtn").classList.toggle("active", current==="set");
+  $("#calBtn").classList.toggle("active", current==="cal");
 }
 function openDetail(id){ state.sel=id; state.notesOpen=false; noteTab="Todas"; state.detailFrom=(current==="corte")?"corte":"prod"; current="detail"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view===state.detailFrom)); render(); }
+$("#calBtn").onclick=()=>{ current="cal"; document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active")); render(); };
 $("#setBtn").onclick=()=>{ current="set"; document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active")); render(); };
 
 /* ---------- pieza helpers ---------- */
@@ -1098,8 +1123,9 @@ function viewDisk(){
           <span style="font-size:15px;font-weight:600;font-family:var(--disp)">${esc(d.nombre)}</span>
           <span style="font-size:12.5px;color:var(--amber)">${pend.length} sin enviar</span></div></div>`);
       pend.forEach(x=>{
+        const otros=discosCon(x.pr.nombre).filter(o=>o.id!==d.id).map(o=>o.nombre);
         card.appendChild(el(`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--bord2)">
-          <span style="flex:1;font-size:13px">${esc(x.pr.nombre)}</span>
+          <span style="flex:1;font-size:13px">${esc(x.pr.nombre)}${otros.length?`<span style="font-size:11px;color:var(--ter);margin-left:8px">también en ${esc(otros.join(", "))}</span>`:''}</span>
           <span style="font-size:11px;color:${x.st.col}">${x.st.label}</span></div>`));
       });
       v.appendChild(card);
@@ -1269,6 +1295,136 @@ function viewCortes(){
     v.appendChild(grid2);
   }
   return v;
+}
+
+/* ============ VIEW: CALENDARIO ============ */
+/* Festivos de Madrid capital (12 de la Comunidad + 2 locales).
+   Fuente: Decreto 75/2025 (BOCM) y fiestas locales del Ayuntamiento.
+   Los años futuros se publican cada otoño: cuando salgan, se añaden aquí o a mano. */
+const FESTIVOS_MADRID={
+  2026:[
+    ["2026-01-01","Año Nuevo"],["2026-01-06","Epifanía del Señor"],
+    ["2026-04-02","Jueves Santo"],["2026-04-03","Viernes Santo"],
+    ["2026-05-01","Fiesta del Trabajo"],["2026-05-02","Comunidad de Madrid"],
+    ["2026-05-15","San Isidro"],["2026-08-15","Asunción de la Virgen"],
+    ["2026-10-12","Fiesta Nacional"],["2026-11-02","Todos los Santos (traslado)"],
+    ["2026-11-09","La Almudena"],["2026-12-07","Constitución (traslado)"],
+    ["2026-12-08","Inmaculada Concepción"],["2026-12-25","Navidad"]
+  ]
+};
+async function cargarFestivos(anio){
+  const lista=FESTIVOS_MADRID[anio];
+  if(!lista){ toast(`Aún no hay festivos publicados para ${anio}`); return; }
+  let nuevos=0, saltados=0;
+  for(const [f,nombre] of lista){
+    const ya=state.calendario.find(x=>x.fecha===f);
+    if(ya){ saltados++; continue; }
+    await add("calendario",{fecha:f,tipo:"festivo",nombre});
+    nuevos++;
+  }
+  toast(nuevos?`${nuevos} festivos añadidos${saltados?` · ${saltados} ya estaban`:""}`:"Ya estaban todos");
+}
+
+const MESES_L=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const ymd=d=>{ const p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
+let calY=new Date().getFullYear(), calM=new Date().getMonth();
+function diaMarca(f){ return state.calendario.find(x=>x.fecha===f) || null; }
+function piezasDelDia(f){ return state.piezas.filter(p=>p.fechaPub && String(p.fechaPub).slice(0,10)===f); }
+function vacacionesUsadas(anio){ return state.calendario.filter(x=>x.tipo==="vacaciones" && String(x.fecha).slice(0,4)===String(anio)).length; }
+
+function viewCalendario(){
+  const v=el(`<div class="view"></div>`);
+  const hoy=new Date(); const hoyS=ymd(hoy);
+  const usadas=vacacionesUsadas(calY), total=num(state.vacTotal)||24, quedan=Math.max(0,total-usadas);
+
+  const head=el(`<div class="head"><div><div class="kick">Calendario</div><h1>${MESES_L[calM]} ${calY}</h1></div></div>`);
+  const nav=el(`<div style="display:flex;align-items:center;gap:7px">
+    <button class="btn prev" style="padding:7px 11px"><svg class="svg"><use href="#i-chevl"/></svg></button>
+    <button class="btn today" style="padding:7px 13px;font-size:12.5px">Hoy</button>
+    <button class="btn next" style="padding:7px 11px"><svg class="svg"><use href="#i-chevr"/></svg></button></div>`);
+  nav.querySelector(".prev").onclick=()=>{ calM--; if(calM<0){calM=11;calY--;} render(); };
+  nav.querySelector(".next").onclick=()=>{ calM++; if(calM>11){calM=0;calY++;} render(); };
+  nav.querySelector(".today").onclick=()=>{ const d=new Date(); calY=d.getFullYear(); calM=d.getMonth(); render(); };
+  head.appendChild(nav); v.appendChild(head);
+
+  // contador de vacaciones
+  const vac=el(`<div class="panel" style="padding:13px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <span style="font-family:var(--mono);font-size:11px;letter-spacing:1.5px;color:var(--sec);text-transform:uppercase">Vacaciones ${calY}</span>
+    <span style="font-size:13.5px"><b style="color:var(--pur);font-weight:600">${usadas}</b> cogidos</span>
+    <span style="font-size:13.5px"><b style="color:var(--teal);font-weight:600">${quedan}</b> por coger</span>
+    <span style="font-size:12px;color:var(--ter)">de ${total} al año</span>
+    <button class="btn fest" style="margin-left:auto;padding:5px 11px;font-size:11.5px">Festivos Madrid ${calY}</button>
+    <button class="btn edt" style="padding:5px 11px;font-size:11.5px">Cambiar total</button></div>`);
+  vac.querySelector(".edt").onclick=()=>modalVacTotal();
+  vac.querySelector(".fest").onclick=()=>cargarFestivos(calY);
+  v.appendChild(vac);
+
+  // rejilla
+  const grid=el(`<div class="calgrid"></div>`);
+  ["L","M","X","J","V","S","D"].forEach(w=>grid.appendChild(el(`<div class="calwd">${w}</div>`)));
+  const start=(new Date(calY,calM,1).getDay()+6)%7, dim=new Date(calY,calM+1,0).getDate();
+  for(let i=0;i<start;i++) grid.appendChild(el(`<div class="calcell out"></div>`));
+  for(let d=1;d<=dim;d++){
+    const f=ymd(new Date(calY,calM,d));
+    const marca=diaMarca(f), pubs=piezasDelDia(f);
+    const esHoy=f===hoyS;
+    const cls = marca ? (marca.tipo==="vacaciones"?"vac":"fest") : "";
+    const cell=el(`<div class="calcell ${cls} ${esHoy?'today':''}">
+      <div class="cnum">${d}</div>
+      ${marca?`<div class="cmark">${marca.tipo==="vacaciones"?"Vacaciones":esc(marca.nombre||"Festivo")}</div>`:""}
+      ${pubs.map(p=>`<div class="cpub" title="${esc(p.protagonista)}">${esc(p.protagonista)}</div>`).join("")}
+    </div>`);
+    cell.onclick=()=>modalDia(f,pubs,marca);
+    grid.appendChild(cell);
+  }
+  v.appendChild(grid);
+  v.appendChild(el(`<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:11.5px;color:var(--ter)">
+    <span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--teal);margin-right:6px"></span>Publicación</span>
+    <span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--pur);margin-right:6px"></span>Vacaciones</span>
+    <span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--amber);margin-right:6px"></span>Festivo</span>
+    <span>Pulsa un día para marcarlo</span></div>`));
+  return v;
+}
+
+function modalVacTotal(){
+  const m=el(`<div class="modal" style="max-width:360px"><div class="mh"><h2>Días de vacaciones al año</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div>
+    <div class="mb"><div><label>Total anual</label><input type="number" class="f-t" value="${num(state.vacTotal)||24}"></div></div>
+    <div class="mf"><button class="btn cancel">Cancelar</button><button class="btn primary save">Guardar</button></div></div>`);
+  m.querySelector(".x").onclick=()=>closeModal(m);
+  m.querySelector(".cancel").onclick=()=>closeModal(m);
+  m.querySelector(".save").onclick=async()=>{
+    const t=num(m.querySelector(".f-t").value)||24;
+    if(state.stepsCfgId) await upd("config",state.stepsCfgId,{vacTotal:t});
+    else await add("config",{pasos:PASOS_CFG,vacTotal:t});
+    state.vacTotal=t; closeModal(m); toast("Guardado"); render();
+  };
+  openModal(m);
+}
+
+function modalDia(f,pubs,marca){
+  const d=new Date(f+"T00:00:00");
+  const wd=d.toLocaleDateString("es-ES",{weekday:"long"});
+  const m=el(`<div class="modal" style="max-width:400px"><div class="mh"><h2>${wd.charAt(0).toUpperCase()+wd.slice(1)} ${d.getDate()} de ${MESES_L[d.getMonth()].toLowerCase()}</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      ${pubs.length?`<div><div class="ph" style="margin-bottom:8px">Se publica</div>${pubs.map(p=>`<div style="font-size:13.5px;padding:5px 0">${esc(p.protagonista)} <span class="tag" style="margin-left:6px">${esc(p.proyecto||"")}</span></div>`).join("")}</div>`:""}
+      ${marca&&marca.nombre?`<div style="font-size:13px;color:var(--amber);margin-bottom:4px">${esc(marca.nombre)}</div>`:""}
+      <div><div class="ph" style="margin-bottom:9px">Marcar el día</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn mvac" style="${marca&&marca.tipo==="vacaciones"?"border-color:var(--pur);color:var(--pur)":""}">Vacaciones</button>
+          <button class="btn mfest" style="${marca&&marca.tipo==="festivo"?"border-color:var(--amber);color:var(--amber)":""}">Festivo</button>
+          ${marca?`<button class="btn mclr" style="color:var(--ter)">Quitar marca</button>`:""}
+        </div></div>
+    </div></div>`);
+  const setTipo=async tipo=>{
+    if(marca) await upd("calendario",marca.id,{tipo});
+    else await add("calendario",{fecha:f,tipo});
+    closeModal(m); toast(tipo==="vacaciones"?"Día de vacaciones":"Festivo");
+  };
+  m.querySelector(".mvac").onclick=()=>setTipo("vacaciones");
+  m.querySelector(".mfest").onclick=()=>setTipo("festivo");
+  if(marca) m.querySelector(".mclr").onclick=async()=>{ await del("calendario",marca.id); closeModal(m); toast("Marca quitada"); };
+  m.querySelector(".x").onclick=()=>closeModal(m);
+  openModal(m);
 }
 
 /* ============ VIEW: AJUSTES ============ */
