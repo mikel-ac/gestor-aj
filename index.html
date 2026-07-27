@@ -406,11 +406,11 @@ function applyStepsConfig(cfg){
   BACKUP_IDX = PASOS_CFG.findIndex(s=>s.tipo==="backup");
 }
 const CATS = ["Edición","Sonido","Color","Contenido"];
-const APP_VER = "v24-07f · festivos Madrid";
+const APP_VER = "v24-07h · CSV al descargar";
 const TIPOS = ["Pieza completa","Corta YouTube","RRSS","Otro"];
 
 /* ---------- estado ---------- */
-const state = { piezas:[], historico:[], discos:[], notas:[], listas:[], avisos:[], alertas:[], plantillas:[], cortes:[], calendario:[], sel:null, selDisco:null, stepsCfgId:null, vacTotal:24, notesOpen:false };
+const state = { piezas:[], historico:[], discos:[], notas:[], listas:[], avisos:[], alertas:[], plantillas:[], cortes:[], calendario:[], sel:null, selDisco:null, stepsCfgId:null, vacTotal:24, csvSep:",", notesOpen:false };
 let current = "prod";
 const $ = s => document.querySelector(s);
 const el = (h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild;};
@@ -1550,9 +1550,9 @@ function viewSettings(){
   const bJson=el(`<button class="btn"><svg class="svg"><use href="#i-copy"/></svg>Todo (JSON)</button>`);
   bJson.onclick=()=>exportJSON();
   const bBk=el(`<button class="btn"><svg class="svg"><use href="#i-hist"/></svg>Backup (CSV)</button>`);
-  bBk.onclick=()=>exportBackupCSV();
+  bBk.onclick=()=>preguntarCSV("backup");
   const bDk=el(`<button class="btn"><svg class="svg"><use href="#i-disk"/></svg>Discos (CSV)</button>`);
-  bDk.onclick=()=>exportDiscosCSV();
+  bDk.onclick=()=>preguntarCSV("discos");
   exRow.appendChild(bJson); exRow.appendChild(bBk); exRow.appendChild(bDk);
   ex.appendChild(exRow); v.appendChild(ex);
 
@@ -1891,8 +1891,9 @@ function downloadFile(name, text, mime){
   toast("Descargado: "+name);
 }
 const stamp=()=>{ const d=new Date(), p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
-const csvCell=v=>{ const s=(v==null?"":String(v)); return /[";\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
-const csvRows=rows=>"\uFEFF"+rows.map(r=>r.map(csvCell).join(";")).join("\n");
+const csvSep = () => state.csvSep || ",";   // "," Numbers/Sheets · ";" Excel español
+const csvCell=v=>{ const t=(v==null?"":String(v)); return (t.includes('"')||t.includes("\n")||t.includes(csvSep())) ? '"'+t.replace(/"/g,'""')+'"' : t; };
+const csvRows=rows=>"\uFEFF"+rows.map(r=>r.map(csvCell).join(csvSep())).join("\n");
 function exportJSON(){
   const data={ exportado:new Date().toISOString(), version:APP_VER,
     piezas:state.piezas, historico:state.historico, discos:state.discos, notas:state.notas,
@@ -2033,6 +2034,22 @@ $("#searchBtn").onclick=()=>modalBuscar();
 document.addEventListener("keydown",e=>{
   if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); if(!document.querySelector("#modalRoot .scrim")) modalBuscar(); }
 });
+
+function preguntarCSV(tipo){
+  const m=el(`<div class="modal" style="max-width:380px"><div class="mh"><h2>¿Dónde lo vas a abrir?</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div style="font-size:12.5px;color:var(--sec)">Cada programa espera un separador distinto. Elige uno y se descarga al momento.</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn num" style="justify-content:flex-start;padding:12px 14px">Numbers · Google Sheets</button>
+        <button class="btn exc" style="justify-content:flex-start;padding:12px 14px">Excel en español</button>
+      </div>
+    </div></div>`);
+  const go=sep=>{ state.csvSep=sep; closeModal(m); (tipo==="backup"?exportBackupCSV:exportDiscosCSV)(); };
+  m.querySelector(".num").onclick=()=>go(",");
+  m.querySelector(".exc").onclick=()=>go(";");
+  m.querySelector(".x").onclick=()=>closeModal(m);
+  openModal(m);
+}
 
 function checkAvisos(){
   if(alarmShowing) return;
