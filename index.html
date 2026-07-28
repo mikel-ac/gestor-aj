@@ -420,7 +420,7 @@ function applyStepsConfig(cfg){
   BACKUP_IDX = PASOS_CFG.findIndex(s=>s.tipo==="backup");
 }
 const CATS = ["Edición","Sonido","Color","Contenido"];
-const APP_VER = "v24-07k · rail + llevar por pieza";
+const APP_VER = "v24-07l · nombres de disco unificados";
 const TIPOS = ["Pieza completa","Corta YouTube","RRSS","Otro"];
 
 /* ---------- estado ---------- */
@@ -435,6 +435,9 @@ function dropdown(opts, current, onChange){
   let val = current;
   const placeholderEmpty = opts.length && opts[0].value==="";
   const labelOf=v=>{ const o=opts.find(o=>o.value===v); return o?o.label:(opts[0]?opts[0].label:""); };
+  // Si el valor guardado no está entre las opciones, ajusta el valor a lo que se muestra
+  // (evita que se enseñe una cosa y se guarde otra).
+  if(!opts.some(o=>o.value===val) && opts.length) val=opts[0].value;
   const isPlaceholder=v=> placeholderEmpty && (v===""||v==null);
   const dd=el(`<div class="dd"><div class="ddhead"><span class="ddval ${isPlaceholder(val)?'placeholder':''}">${esc(labelOf(val))}</span><svg class="svg"><use href="#i-chev"/></svg></div><div class="ddlist"></div></div>`);
   const list=dd.querySelector(".ddlist");
@@ -748,7 +751,7 @@ function viewDetail(){
   back.onclick=()=>{ if(fromArch){ current="corte"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view==="corte")); render(); } else goProd(); };
   v.appendChild(back);
 
-  const hd=el(`<div class="head"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1>${esc(p.protagonista)}</h1><span class="tag" style="color:var(--teal);line-height:1.5">${esc(p.proyecto||"")}</span><span class="tag discochip" style="cursor:pointer;color:var(--sec);display:inline-flex;align-items:center;gap:5px;line-height:1.5"><svg class="svg" style="width:12px;height:12px"><use href="#i-disk"/></svg>${p.disco?esc(p.disco):"Asignar disco"}</span></div></div>`);
+  const hd=el(`<div class="head"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1>${esc(p.protagonista)}</h1><span class="tag" style="color:var(--teal);line-height:1.5">${esc(p.proyecto||"")}</span><span class="tag discochip" style="cursor:pointer;color:var(--sec);display:inline-flex;align-items:center;gap:5px;line-height:1.5"><svg class="svg" style="width:12px;height:12px"><use href="#i-disk"/></svg>${p.disco?esc(discoLabel(p.disco)):"Asignar disco"}</span></div></div>`);
   hd.querySelector(".discochip").onclick=()=>modalAsignarDisco(p);
   const hacts=el(`<div style="display:flex;align-items:center;gap:10px">
     <span style="font-size:12px;color:var(--sec);font-family:var(--mono)">${p.fechaPub?esc(fmtFechaPub(p.fechaPub)):"sin fecha"}</span>
@@ -895,7 +898,7 @@ function viewHist(){
   </div>`);
   f.querySelector(".f-q").oninput=e=>{histFilter.q=e.target.value;rerenderHist();};
   const ddProj=dropdown([{value:"",label:"Proyecto"},{value:"Global",label:"Global"},{value:"AJMX",label:"AJMX"}], histFilter.proj, v=>{histFilter.proj=v;rerenderHist();});
-  const discoNames=[...new Set(state.historico.map(h=>h.disco).filter(Boolean))].sort();
+  const discoNames=[...new Set(state.historico.map(h=>discoLabel(h.disco)).filter(Boolean))].sort();
   const ddDisk=dropdown([{value:"",label:"Disco"},...discoNames.map(d=>({value:d,label:d}))], histFilter.disk, v=>{histFilter.disk=v;rerenderHist();});
   f.querySelector(".dd-proj").replaceWith(ddProj);
   f.querySelector(".dd-disk").replaceWith(ddDisk);
@@ -917,7 +920,7 @@ function histTable(){
   let rows=state.historico.slice();
   if(histFilter.q) rows=rows.filter(r=>(r.pieza||"").toLowerCase().includes(histFilter.q.toLowerCase()));
   if(histFilter.proj) rows=rows.filter(r=>r.proyecto===histFilter.proj);
-  if(histFilter.disk) rows=rows.filter(r=>r.disco===histFilter.disk);
+  if(histFilter.disk) rows=rows.filter(r=>diskKey(r.disco)===diskKey(histFilter.disk));
   rows=sortHist(rows);
   if(!rows.length) return el(`<div class="empty"><div class="big">Nada por aquí</div>Las piezas aparecen al completar el backup de un proyecto.</div>`);
   const arrow=c=> histSort.col===c ? (histSort.dir==="asc"?" ↑":" ↓") : "";
@@ -928,7 +931,7 @@ function histTable(){
   rows.forEach(r=>{
     const tr=el(`<tr>
       <td>${esc(r.pieza)}</td>
-      <td class="mono" style="color:var(--sec)">${esc(r.disco||"—")}</td>
+      <td class="mono" style="color:var(--sec)">${esc(discoLabel(r.disco)||"—")}</td>
       <td><span class="tag">${esc(r.proyecto||"")}</span></td>
       <td class="mono" style="color:var(--sec)">${r.pesoGB!=null?r.pesoGB+" GB":"—"}</td>
       <td class="mono fb" style="color:var(--sec);cursor:pointer">${r.fechaBackup?fmtDateY(r.fechaBackup):'<span style="color:var(--ter)">— añadir</span>'}</td>
@@ -972,7 +975,7 @@ function modalHistorico(r){
     </div>
     <div class="mf"><button class="btn cancel">Cancelar</button><button class="btn primary save">${isNew?"Crear":"Guardar"}</button></div></div>`);
   const ddProj=dropdown(["Global","AJMX"], r.proyecto==="AJMX"?"AJMX":"Global");
-  const ddDisco=dropdown(discoNames.length?discoNames:[r.disco||""], r.disco||(discoNames[0]||""));
+  const ddDisco=dropdown(discoNames.length?discoNames:[r.disco||""], discoLabel(r.disco)||(discoNames[0]||""));
   const dpFb=datePicker(r.fechaBackup?r.fechaBackup.slice(0,10):"");
   const dpFe=datePicker(r.fechaEnvio?r.fechaEnvio.slice(0,10):"");
   m.querySelector(".dd-proj").replaceWith(ddProj);
@@ -1064,6 +1067,8 @@ const norm = s => (s||"").toString().toLowerCase().normalize("NFD").replace(/[\u
 const nameMatches = (a,b) => { const na=norm(a), nb=norm(b); if(!na||!nb) return false; return na===nb||na.includes(nb)||nb.includes(na); };
 const diskKey = s => norm(s).replace(/[^a-z0-9]/g,"");
 const findDisco = name => { const k=diskKey(name); if(!k) return null; return state.discos.find(d=>diskKey(d.nombre)===k) || null; };
+// Muestra siempre el nombre que tiene el disco AHORA en el inventario
+const discoLabel = name => { const d=findDisco(name); return d ? d.nombre : (name||""); };
 const fmtSize = gb => { gb=Number(gb)||0; return gb>=1000 ? round1(gb/1000)+" TB" : round1(gb)+" GB"; };
 const discoPct = (used,cap) => cap ? round1(used/cap*100) : 0;
 function openDisco(id){ state.selDisco=id; current="diskDetail"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view==="disk")); render(); }
@@ -1978,7 +1983,7 @@ function exportJSON(){
 }
 function exportBackupCSV(){
   const rows=[["Pieza","Proyecto","Disco","Peso (GB)","Fecha backup","Enviada a oficina","Fecha envío"]];
-  state.historico.forEach(h=>rows.push([h.pieza,h.proyecto,h.disco,h.pesoGB!=null?h.pesoGB:"",h.fechaBackup?fmtDateY(h.fechaBackup):"",h.enviadoOficina?"Sí":"No",h.fechaEnvio?fmtDateY(h.fechaEnvio):""]));
+  state.historico.forEach(h=>rows.push([h.pieza,h.proyecto,discoLabel(h.disco),h.pesoGB!=null?h.pesoGB:"",h.fechaBackup?fmtDateY(h.fechaBackup):"",h.enviadoOficina?"Sí":"No",h.fechaEnvio?fmtDateY(h.fechaEnvio):""]));
   downloadFile(`AJ_backup_${stamp()}.csv`, csvRows(rows), "text/csv");
 }
 function exportDiscosCSV(){
@@ -2010,6 +2015,18 @@ function revisarDatos(){
       texto:`El disco "${nom}" aparece en ${cuantos} registro${cuantos===1?"":"s"} de Backup pero no está en el inventario`,
       pista:"Puede que lo renombraras: reasígnalo al disco correcto",
       accion:{label:"Reasignar", fn:()=>modalReasignarDisco(nom)}});
+  });
+
+  // 2b) referencias que usan una grafía antigua del disco
+  const variantes=new Set();
+  state.historico.forEach(h=>{ const d=h.disco?findDisco(h.disco):null; if(d && d.nombre!==h.disco) variantes.add(h.disco); });
+  state.piezas.forEach(p=>{ const d=p.disco?findDisco(p.disco):null; if(d && d.nombre!==p.disco) variantes.add(p.disco); });
+  variantes.forEach(vn=>{
+    const canon=findDisco(vn).nombre;
+    out.push({col:"var(--ter)",
+      texto:`Hay referencias guardadas como "${vn}" en vez de "${canon}"`,
+      pista:"Se muestran ya con el nombre correcto; puedes unificarlas también en los datos",
+      accion:{label:"Unificar", fn:async()=>{ const n=await renombrarDiscoEnTodo(vn,canon); toast(`${n} referencia${n===1?"":"s"} unificada${n===1?"":"s"}`); }}});
   });
 
   // 3) registros de backup cuya pieza no aparece en el disco indicado
