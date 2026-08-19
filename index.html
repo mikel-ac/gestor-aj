@@ -323,6 +323,7 @@ tr:hover td{background:var(--panel)}
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
@@ -420,11 +421,11 @@ function applyStepsConfig(cfg){
   BACKUP_IDX = PASOS_CFG.findIndex(s=>s.tipo==="backup");
 }
 const CATS = ["Edición","Sonido","Color","Contenido"];
-const APP_VER = "v24-07l · nombres de disco unificados";
+const APP_VER = "v24-07m · notas fijas";
 const TIPOS = ["Pieza completa","Corta YouTube","RRSS","Otro"];
 
 /* ---------- estado ---------- */
-const state = { piezas:[], historico:[], discos:[], notas:[], listas:[], avisos:[], alertas:[], plantillas:[], cortes:[], calendario:[], sel:null, selDisco:null, stepsCfgId:null, vacTotal:24, csvSep:",", notesOpen:false };
+const state = { piezas:[], historico:[], discos:[], notas:[], listas:[], avisos:[], alertas:[], plantillas:[], cortes:[], calendario:[], fijas:[], sel:null, selDisco:null, stepsCfgId:null, vacTotal:24, csvSep:",", notesOpen:false };
 let current = "prod";
 const $ = s => document.querySelector(s);
 const el = (h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild;};
@@ -546,6 +547,7 @@ function listen(){
   onSnapshot(col("cortes"), s=>{ state.cortes=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="corte")render(); });
   onSnapshot(col("config"), s=>{ const d=s.docs[0]; state.stepsCfgId=d?d.id:null; const cfg=d?d.data():null; applyStepsConfig(cfg); if(cfg&&cfg.vacTotal!=null) state.vacTotal=num(cfg.vacTotal)||24; if(current==="prod"||current==="detail"||current==="set"||current==="cal")render(); });
   onSnapshot(col("calendario"), s=>{ state.calendario=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="cal")render(); });
+  onSnapshot(col("fijas"), s=>{ state.fijas=s.docs.map(d=>({id:d.id,...d.data()})); if(current==="prod")render(); });
 }
 
 /* ============ AUTH ============ */
@@ -705,6 +707,18 @@ function sidePanels(){
     state.plantillas.forEach(t=>{ const b=el(`<button class="btn"><svg class="svg"><use href="#i-copy"/></svg>${esc(t.nombre)}</button>`); b.onclick=()=>modalUsarPlantilla(t); tbb.appendChild(b); });
     tp.appendChild(tbb); s.appendChild(tp);
   }
+
+  // Notas fijas (consulta recurrente)
+  const nf=el(`<div class="panel"><div class="ph">Notas fijas <button class="add"><svg class="svg" style="width:14px;height:14px"><use href="#i-plus"/></svg></button></div></div>`);
+  nf.querySelector(".add").onclick=()=>modalNotaFija();
+  const nfb=el(`<div style="display:flex;flex-direction:column;gap:6px"></div>`);
+  if(!state.fijas.length) nfb.appendChild(el(`<div style="font-size:12px;color:var(--ter)">Apuntes que consultas cada cierto tiempo: rutas, ajustes de export, contactos…</div>`));
+  state.fijas.slice().sort((a,b)=>(a.orden??1e9)-(b.orden??1e9)||(a.titulo||"").localeCompare(b.titulo||"","es")).forEach(n=>{
+    const b=el(`<button class="btn" style="justify-content:flex-start;text-align:left"><svg class="svg" style="flex:none"><use href="#i-note"/></svg><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n.titulo||"Sin título")}</span></button>`);
+    b.onclick=()=>modalVerNotaFija(n);
+    nfb.appendChild(b);
+  });
+  nf.appendChild(nfb); s.appendChild(nf);
 
   // Avisos (unificado: con o sin fecha)
   const av=el(`<div class="panel"><div class="ph">Avisos <button class="add"><svg class="svg" style="width:14px;height:14px"><use href="#i-plus"/></svg></button></div></div>`);
@@ -1978,7 +1992,7 @@ const csvRows=rows=>"\uFEFF"+rows.map(r=>r.map(csvCell).join(csvSep())).join("\n
 function exportJSON(){
   const data={ exportado:new Date().toISOString(), version:APP_VER,
     piezas:state.piezas, historico:state.historico, discos:state.discos, notas:state.notas,
-    listas:state.listas, plantillas:state.plantillas, cortes:state.cortes, avisos:state.avisos, pasos:PASOS_CFG };
+    listas:state.listas, plantillas:state.plantillas, cortes:state.cortes, avisos:state.avisos, fijas:state.fijas, calendario:state.calendario, pasos:PASOS_CFG };
   downloadFile(`AJ_gestor_${stamp()}.json`, JSON.stringify(data,null,2), "application/json");
 }
 function exportBackupCSV(){
@@ -2219,6 +2233,43 @@ function modalReasignarDisco(antiguo){
     closeModal(m); toast(`${n} referencia${n===1?"":"s"} actualizada${n===1?"":"s"}`);
   };
   openModal(m);
+}
+
+function modalVerNotaFija(n){
+  const m=el(`<div class="modal" style="max-width:560px"><div class="mh"><h2>${esc(n.titulo||"Sin título")}</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div style="font-size:13.5px;line-height:1.6;white-space:pre-wrap;background:var(--bg);border:1px solid var(--bord);border-radius:9px;padding:14px;max-height:52vh;overflow:auto">${esc(n.texto||"")}</div>
+    </div>
+    <div class="mf">
+      <button class="btn rm" style="margin-right:auto;color:var(--ter)"><svg class="svg"><use href="#i-trash"/></svg></button>
+      <button class="btn cp"><svg class="svg"><use href="#i-copy"/></svg>Copiar</button>
+      <button class="btn ed"><svg class="svg"><use href="#i-edit"/></svg>Editar</button>
+    </div></div>`);
+  m.querySelector(".x").onclick=()=>closeModal(m);
+  m.querySelector(".cp").onclick=()=>copy(n.texto||"");
+  m.querySelector(".ed").onclick=()=>{ closeModal(m); modalNotaFija(n); };
+  m.querySelector(".rm").onclick=()=>{ if(confirm(`¿Borrar la nota "${n.titulo}"?`)){ del("fijas",n.id); closeModal(m); } };
+  openModal(m);
+}
+
+function modalNotaFija(n){
+  const m=el(`<div class="modal" style="max-width:560px"><div class="mh"><h2>${n?"Editar nota":"Nueva nota fija"}</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div><label>Título</label><input class="f-t" value="${n?esc(n.titulo||""):""}" placeholder="ej. Ajustes de export para RRSS"></div>
+      <div><label>Contenido</label><textarea class="f-c" rows="9" placeholder="Escribe aquí lo que necesites tener a mano…">${n?esc(n.texto||""):""}</textarea></div>
+    </div>
+    <div class="mf"><button class="btn cancel">Cancelar</button><button class="btn primary save">${n?"Guardar":"Crear"}</button></div></div>`);
+  m.querySelector(".x").onclick=()=>closeModal(m);
+  m.querySelector(".cancel").onclick=()=>closeModal(m);
+  m.querySelector(".save").onclick=async()=>{
+    const titulo=m.querySelector(".f-t").value.trim(); if(!titulo){toast("Pon un título");return;}
+    const data={ titulo, texto:m.querySelector(".f-c").value };
+    if(n) await upd("fijas",n.id,data);
+    else await add("fijas",{...data, orden:state.fijas.length});
+    closeModal(m); toast(n?"Nota actualizada":"Nota creada");
+  };
+  openModal(m);
+  setTimeout(()=>m.querySelector(".f-t").focus(),30);
 }
 
 function preguntarCSV(tipo){
