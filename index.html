@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Editor Ops</title>
+<meta name="theme-color" content="#0e1213">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AJ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -95,7 +103,7 @@ input[type=date]::-webkit-calendar-picker-indicator,input[type=datetime-local]::
 .gbtn svg{width:20px;height:20px}
 
 /* ---------- APP SHELL ---------- */
-#app{display:flex;height:100vh;opacity:0;transition:opacity .4s ease}
+#app{display:flex;height:100vh;height:100dvh;opacity:0;transition:opacity .4s ease}
 #app.in{opacity:1}
 .rail{width:60px;background:var(--rail);border-right:1px solid var(--bord);display:flex;flex-direction:column;align-items:center;padding:14px 0;flex:none;z-index:20}
 .rail .logo{font-family:var(--disp);font-weight:700;color:var(--teal);font-size:18px;margin-bottom:18px;background:none;border:none;cursor:pointer;line-height:1;padding:2px 4px;border-radius:7px;transition:opacity .2s ease}
@@ -298,11 +306,104 @@ tr:hover td{background:var(--panel)}
   .calcell .cmark{font-size:8.5px}
   .calgrid{gap:4px}
 }
+/* ===================== MÓVIL ===================== */
+.mob-only{display:none!important}
+.navmore{display:none}
 @media(max-width:760px){
-  .cockpit{grid-template-columns:1fr}
-  main{padding:16px 14px 70px}
-  .rail{width:54px}
-  .rail .tip{display:none!important}
+  .mob-only{display:revert!important}
+  .desk-only{display:none!important}
+
+  /* — evita el zoom automático al escribir — */
+  input,select,textarea{font-size:16px}
+
+  /* — estructura: barra de navegación inferior — */
+  #app{flex-direction:column}
+  main{padding:14px 14px calc(84px + env(safe-area-inset-bottom));padding-top:calc(14px + env(safe-area-inset-top))}
+  .rail{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:calc(62px + env(safe-area-inset-bottom));
+    flex-direction:row;justify-content:space-around;align-items:flex-start;padding:4px 6px env(safe-area-inset-bottom);
+    border-right:none;border-top:1px solid var(--bord);background:rgba(14,18,19,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .rail .logo,.rail #searchBtn,.rail .railfoot,.rail .tip{display:none!important}
+  .rail nav{flex-direction:row;justify-content:space-around;width:100%;gap:0}
+  .rail button.nav,.rail .navmore{width:56px;height:54px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--ter);background:none}
+  .rail button.nav .svg,.rail .navmore .svg{width:23px;height:23px}
+  .rail button.nav.active,.rail .navmore.active{color:var(--teal);background:rgba(56,189,176,.10)}
+  .rail button.nav.active::before{left:18px;right:18px;top:auto;bottom:-1px;width:auto;height:3px}
+
+  /* — cabeceras más compactas — */
+  h1{font-size:21px}
+  .head{margin-bottom:14px}
+  .head .btn.primary{padding:9px 12px;font-size:13px}
+
+  /* — rejillas: nunca más anchas que la pantalla — */
+  .cockpit{display:flex;flex-direction:column;gap:14px}
+  .cockpit>*{min-width:0;width:100%}
+  /* Producción: el panel lateral se intercala y los Avisos (si hay) suben arriba */
+  .cockpit>.stack.side{display:contents}
+  .cockpit>.stack.side>.panel{order:2;width:100%;min-width:0}
+  .cockpit>.stack.side>.panel.p-avisos.has-items{order:-1}
+  .cockpit>.stack.side>.panel.p-avisos:not(.has-items){order:3}
+  .cockpit>.stack:first-child{order:1}
+
+  /* — objetivos táctiles de 44px — */
+  .step{padding:6px 0;gap:10px}
+  .check{width:30px;height:30px}
+  .check .svg{width:16px;height:16px}
+  .step .bell{width:40px;height:40px}
+  .step .bell .svg{width:18px;height:18px}
+  .step .lbl{font-size:14px}
+  .subrow{padding:7px 0;font-size:13.5px;gap:12px}
+  .subrow .mini{width:26px;height:26px}
+  .subrow .mini .svg{width:14px;height:14px}
+  .noteitem{flex-wrap:wrap}
+  .noteitem .acts{width:100%;justify-content:flex-end;gap:6px}
+  .noteitem .acts button{width:40px;height:36px}
+  .x{min-width:36px;min-height:36px}
+  .chip{padding:6px 11px;font-size:12px}
+
+  /* — arrastrar no funciona con el dedo: escondemos las asas — */
+  .cardgrip,.disk .grip,.dragHint{display:none!important}
+
+  /* — formularios como hoja inferior — */
+  .scrim{align-items:flex-end;padding:0}
+  .modal{max-width:100%!important;width:100%;border-radius:18px 18px 0 0;border-bottom:none;max-height:92vh;max-height:92dvh;
+    animation:sheetUp .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;overflow:hidden}
+  .modal .mh{flex:none;position:relative;padding-top:20px}
+  .modal .mh::before{content:"";position:absolute;top:7px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:3px;background:var(--bord)}
+  .modal .mb{overflow-y:auto;flex:1 1 auto;-webkit-overflow-scrolling:touch}
+  .modal .mf{flex:none;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--bord);background:var(--app)}
+  .modal .mf .btn{flex:1;justify-content:center;padding:12px 14px;font-size:14px}
+  .modal .mf .btn.rm,.modal .mf .btn[style*="margin-right:auto"]{flex:0 0 auto}
+
+  /* — Backup en tarjetas — */
+  .histwrap .tablewrap{display:none}
+  .histwrap .histcards.mob-only{display:flex!important}
+  .filters input{min-width:0;flex:1 1 100%!important}
+  .filters .dd{min-width:0!important;flex:1 1 40%}
+
+  /* — Discos: selector de modo en una línea — */
+  .segrow{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+  .segrow::-webkit-scrollbar{display:none}
+  .segrow button{flex:none;white-space:nowrap}
+
+  /* — calendario: puntos en la rejilla, detalle en la lista — */
+  .calcell{min-height:52px;padding:5px 4px;border-radius:8px;display:flex;flex-direction:column;align-items:center}
+  .calcell .cnum{margin-bottom:4px;font-size:12.5px}
+  .calcell .cmark,.calcell .cpub{display:none}
+  .calgrid .calcell .cdots{display:flex}
+  .calgrid{gap:4px}
+  .calvac{gap:8px 14px!important}
+  .calvac .btn{margin-left:0!important;flex:1 1 auto;justify-content:center}
+}
+.calcell .cdots{display:none;gap:3px;flex-wrap:wrap;justify-content:center}
+.calcell .cdots i{width:7px;height:7px;border-radius:50%;display:block}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+
+/* En pantallas táctiles el :hover se queda "pegado" tras tocar: lo anulamos */
+@media(hover:none){
+  .rail button.nav:hover,.rail .railbtn:hover{background:none;color:var(--ter)}
+  .rail button.nav.active:hover{color:var(--teal)}
+  .btn:hover,.entry:hover{transform:none}
+  .calcell:hover{border-color:var(--bord)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -324,6 +425,7 @@ tr:hover td{background:var(--panel)}
   <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
@@ -355,6 +457,7 @@ tr:hover td{background:var(--panel)}
       <button class="nav" data-view="hist"><svg class="svg"><use href="#i-hist"/></svg><span class="tip">Backup</span></button>
       <button class="nav" data-view="disk"><svg class="svg"><use href="#i-disk"/></svg><span class="tip">Discos</span></button>
       <button class="nav" data-view="corte"><svg class="svg"><use href="#i-bookmark"/></svg><span class="tip">Archivo</span></button>
+      <button class="navmore" id="moreBtn" title="Más"><svg class="svg"><use href="#i-more"/></svg></button>
     </nav>
     <div class="railfoot">
       <button class="railbtn" id="calBtn" title="Calendario"><svg class="svg"><use href="#i-cal"/></svg></button>
@@ -421,7 +524,7 @@ function applyStepsConfig(cfg){
   BACKUP_IDX = PASOS_CFG.findIndex(s=>s.tipo==="backup");
 }
 const CATS = ["Edición","Sonido","Color","Contenido"];
-const APP_VER = "v24-07m · notas fijas";
+const APP_VER = "v26-12a · móvil";
 const TIPOS = ["Pieza completa","Corta YouTube","RRSS","Otro"];
 
 /* ---------- estado ---------- */
@@ -576,7 +679,7 @@ onAuthStateChanged(auth, user=>{
 
 /* ============ NAV ============ */
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{
-  current=b.dataset.view;
+  current=b.dataset.view; ordenMode=false;
   document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n===b));
   render();
 });
@@ -594,15 +697,33 @@ function render(){
   if(current==="corte") m.innerHTML="", m.appendChild(viewCortes());
   $("#setBtn").classList.toggle("active", current==="set");
   $("#calBtn").classList.toggle("active", current==="cal");
+  $("#moreBtn").classList.toggle("active", current==="cal"||current==="set");
 }
 function openDetail(id){ state.sel=id; state.notesOpen=false; noteTab="Todas"; state.detailFrom=(current==="corte")?"corte":"prod"; current="detail"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view===state.detailFrom)); render(); }
 $("#logoBtn").onclick=()=>goProd();
+$("#moreBtn").onclick=()=>modalMas();
 $("#calBtn").onclick=()=>{ current="cal"; document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active")); render(); };
 $("#setBtn").onclick=()=>{ current="set"; document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active")); render(); };
 
 /* ---------- pieza helpers ---------- */
 const activePiezas = ()=>state.piezas.filter(p=>!p.archived).sort((a,b)=> ((a.orden??1e9)-(b.orden??1e9)) || (a.fechaPub||"").localeCompare(b.fechaPub||""));
 let dragPiezaId=null;
+let ordenMode=false;   // móvil: reordenar con flechas
+function ordenBar(onUp,onDown,first,last){
+  const b=el(`<div class="ordbar" style="display:flex;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid var(--bord2)">
+    <button class="btn up" style="flex:1;justify-content:center;padding:10px" ${first?"disabled":""}><svg class="svg" style="transform:rotate(-90deg)"><use href="#i-chevr"/></svg>Subir</button>
+    <button class="btn dn" style="flex:1;justify-content:center;padding:10px" ${last?"disabled":""}><svg class="svg" style="transform:rotate(90deg)"><use href="#i-chevr"/></svg>Bajar</button></div>`);
+  b.querySelector(".up").onclick=e=>{ e.stopPropagation(); if(!first) onUp(); };
+  b.querySelector(".dn").onclick=e=>{ e.stopPropagation(); if(!last) onDown(); };
+  if(first) b.querySelector(".up").style.opacity=".35";
+  if(last) b.querySelector(".dn").style.opacity=".35";
+  return b;
+}
+function ordenToggle(){
+  const b=el(`<button class="btn mob-only" style="padding:9px 12px;font-size:13px;${ordenMode?'border-color:var(--teal);color:var(--teal)':''}">${ordenMode?"Hecho":"Ordenar"}</button>`);
+  b.onclick=()=>{ ordenMode=!ordenMode; render(); };
+  return b;
+}
 function reorderPiezas(fromId,toId){
   const ord=activePiezas();
   const fi=ord.findIndex(x=>x.id===fromId), ti=ord.findIndex(x=>x.id===toId);
@@ -619,13 +740,23 @@ function viewProd(){
   const head=el(`<div class="head"><h1>Producción</h1></div>`);
   const addBtn=el(`<button class="btn primary"><svg class="svg"><use href="#i-plus"/></svg>Nueva pieza</button>`);
   addBtn.onclick=()=>modalPieza();
-  head.appendChild(addBtn); v.appendChild(head);
+  const list=activePiezas();
+  const hb=el(`<div style="display:flex;gap:8px;align-items:center"></div>`);
+  if(list.length>1) hb.appendChild(ordenToggle());
+  hb.appendChild(addBtn);
+  head.appendChild(hb); v.appendChild(head);
 
   const grid=el(`<div class="cockpit"></div>`);
   const left=el(`<div class="stack"></div>`);
-  const list=activePiezas();
   if(!list.length){ left.appendChild(el(`<div class="empty"><div class="big">Aún no hay piezas</div>Crea tu primera pieza para empezar el seguimiento.</div>`)); }
-  list.forEach(p=>left.appendChild(entryCard(p)));
+  list.forEach((p,i)=>{
+    const c=entryCard(p);
+    if(ordenMode){
+      c.onclick=null; c.removeAttribute("draggable");
+      c.appendChild(ordenBar(()=>reorderPiezas(p.id,list[i-1].id),()=>reorderPiezas(p.id,list[i+1].id),i===0,i===list.length-1));
+    }
+    left.appendChild(c);
+  });
   grid.appendChild(left);
   grid.appendChild(sidePanels());
   v.appendChild(grid);
@@ -691,7 +822,7 @@ async function toggleStep(p,i,val){
 }
 
 function sidePanels(){
-  const s=el(`<div class="stack"></div>`);
+  const s=el(`<div class="stack side"></div>`);
 
   // Listas de email (gestión en Ajustes)
   const le=el(`<div class="panel"><div class="ph">Listas de email</div></div>`);
@@ -721,7 +852,7 @@ function sidePanels(){
   nf.appendChild(nfb); s.appendChild(nf);
 
   // Avisos (unificado: con o sin fecha)
-  const av=el(`<div class="panel"><div class="ph">Avisos <button class="add"><svg class="svg" style="width:14px;height:14px"><use href="#i-plus"/></svg></button></div></div>`);
+  const av=el(`<div class="panel p-avisos"><div class="ph">Avisos <button class="add"><svg class="svg" style="width:14px;height:14px"><use href="#i-plus"/></svg></button></div></div>`);
   av.querySelector(".add").onclick=()=>modalAviso();
   const ab=el(`<div></div>`);
   const colmap={info:"var(--teal)",aviso:"var(--amber)",urgente:"var(--red)"};
@@ -733,6 +864,7 @@ function sidePanels(){
     if(a.cuando&&b.cuando) return a.cuando.localeCompare(b.cuando);
     if(a.cuando) return -1; if(b.cuando) return 1; return 0;
   });
+  av.classList.toggle("has-items", items.length>0);
   if(!items.length) ab.appendChild(el(`<div style="font-size:12px;color:var(--ter)">Sin avisos. Crea uno (con o sin fecha) para no perder algo de vista.</div>`));
   items.forEach(a=>{
     const c=colmap[a.nivel]||"var(--amber)";
@@ -916,11 +1048,15 @@ function viewHist(){
   const ddDisk=dropdown([{value:"",label:"Disco"},...discoNames.map(d=>({value:d,label:d}))], histFilter.disk, v=>{histFilter.disk=v;rerenderHist();});
   f.querySelector(".dd-proj").replaceWith(ddProj);
   f.querySelector(".dd-disk").replaceWith(ddDisk);
+  const sortOpts=[{value:"fechaBackup|desc",label:"Más recientes"},{value:"fechaBackup|asc",label:"Más antiguos"},{value:"pieza|asc",label:"Nombre A–Z"},{value:"pesoGB|desc",label:"Más pesados"},{value:"disco|asc",label:"Por disco"}];
+  const ddSort=dropdown(sortOpts, histSort.col+"|"+histSort.dir, v=>{ const [c,d]=v.split("|"); histSort={col:c,dir:d}; rerenderHist(); });
+  ddSort.classList.add("mob-only");
+  f.appendChild(ddSort);
   v.appendChild(f);
   v.appendChild(histTable());
   return v;
 }
-function rerenderHist(){ const old=document.querySelector("#main .tablewrap")||document.querySelector("#main .empty"); if(old) old.replaceWith(histTable()); }
+function rerenderHist(){ const old=document.querySelector("#main .histwrap")||document.querySelector("#main .empty"); if(old) old.replaceWith(histTable()); }
 function setSort(col){ if(histSort.col===col){histSort.dir=histSort.dir==="asc"?"desc":"asc";}else{histSort.col=col;histSort.dir=(col==="pesoGB"||col==="fechaBackup")?"desc":"asc";} rerenderHist(); }
 function sortHist(rows){
   const {col,dir}=histSort, s=dir==="asc"?1:-1;
@@ -939,6 +1075,8 @@ function histTable(){
   if(!rows.length) return el(`<div class="empty"><div class="big">Nada por aquí</div>Las piezas aparecen al completar el backup de un proyecto.</div>`);
   const arrow=c=> histSort.col===c ? (histSort.dir==="asc"?" ↑":" ↓") : "";
   const th=(c,label)=>`<th class="sortable" data-col="${c}">${label}${arrow(c)}</th>`;
+  const outer=el(`<div class="histwrap"></div>`);
+  const cards=el(`<div class="histcards mob-only" style="flex-direction:column;gap:9px"></div>`);
   const wrap=el(`<div class="tablewrap"><table><thead><tr>${th("pieza","PIEZA")}${th("disco","DISCO")}${th("proyecto","PROYECTO")}${th("pesoGB","PESO")}${th("fechaBackup","BACKUP")}<th>ENVIADA</th><th></th></tr></thead><tbody></tbody></table></div>`);
   wrap.querySelectorAll("th.sortable").forEach(h=>h.onclick=()=>setSort(h.dataset.col));
   const tb=wrap.querySelector("tbody");
@@ -960,8 +1098,40 @@ function histTable(){
     tr.querySelector(".ed").onclick=()=>modalHistorico(r);
     tr.querySelector(".rm").onclick=()=>{ if(confirm("¿Eliminar este registro de Backup?")) del("historico",r.id); };
     tb.appendChild(tr);
+
+    // tarjeta (móvil)
+    const env = r.enviadoOficina
+      ? `<span style="color:var(--teal)">Enviada${r.fechaEnvio?" · "+fmtDateY(r.fechaEnvio):""}</span>`
+      : `<span style="color:var(--red)">Pendiente de enviar</span>`;
+    const c=el(`<div class="panel" style="padding:13px 15px">
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15px;font-weight:600;line-height:1.3">${esc(r.pieza)}</div>
+          <div style="font-size:12.5px;color:var(--sec);margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <svg class="svg" style="width:13px;height:13px;flex:none"><use href="#i-disk"/></svg>
+            <span class="mono">${esc(discoLabel(r.disco)||"sin disco")}</span>
+            <span style="color:var(--ter)">·</span><span>${r.pesoGB!=null?fmtSize(r.pesoGB):"— GB"}</span>
+          </div>
+        </div>
+        <span class="tag">${esc(r.proyecto||"")}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid var(--bord2);font-size:13px">
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="color:var(--sec)">Backup <span class="mono">${r.fechaBackup?fmtDateY(r.fechaBackup):"—"}</span></span>
+          <button class="cenv" style="font-size:13px;padding:2px 0;text-align:left">${env}</button>
+        </div>
+        <span style="display:flex;gap:4px;flex:none">
+          <button class="x ced" aria-label="Editar"><svg class="svg" style="width:16px;height:16px"><use href="#i-edit"/></svg></button>
+          <button class="x crm" aria-label="Eliminar"><svg class="svg" style="width:16px;height:16px"><use href="#i-trash"/></svg></button>
+        </span>
+      </div></div>`);
+    c.querySelector(".cenv").onclick=()=>modalEnvio(r);
+    c.querySelector(".ced").onclick=()=>modalHistorico(r);
+    c.querySelector(".crm").onclick=()=>{ if(confirm("¿Eliminar este registro de Backup?")) del("historico",r.id); };
+    cards.appendChild(c);
   });
-  return wrap;
+  outer.appendChild(wrap); outer.appendChild(cards);
+  return outer;
 }
 function modalHistorico(r){
   const isNew=!(r&&r.id); r=r||{};
@@ -1108,7 +1278,7 @@ function viewDisk(){
 
   // Modos
   const modes=[{k:"todos",l:"Inventario"},{k:"liberar",l:"Puedo liberar"},{k:"llevar",l:"Debo llevarme"}];
-  const mr=el(`<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px"></div>`);
+  const mr=el(`<div class="segrow" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px"></div>`);
   modes.forEach(mo=>{
     const on=diskMode===mo.k;
     const b=el(`<button style="font-size:12px;padding:6px 13px;border-radius:9px;border:1px solid ${on?'var(--teal)':'var(--bord)'};color:${on?'var(--teal)':'var(--sec)'};background:transparent">${mo.l}</button>`);
@@ -1204,9 +1374,14 @@ function viewDisk(){
     return v;
   }
 
-  if(state.discos.length>1) v.appendChild(el(`<div style="font-size:11.5px;color:var(--ter);margin-bottom:10px">Arrastra los discos para reordenarlos a tu gusto.</div>`));
+  if(state.discos.length>1){
+    const hr=el(`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="dragHint" style="font-size:11.5px;color:var(--ter)">Arrastra los discos para reordenarlos a tu gusto.</div></div>`);
+    const ot=ordenToggle(); ot.style.marginLeft="auto"; hr.appendChild(ot);
+    v.appendChild(hr);
+  }
   const g=el(`<div class="grid2"></div>`);
-  orderedDiscos().forEach(d=>{
+  const ordD=orderedDiscos();
+  ordD.forEach((d,di)=>{
     const cap=num(d.capacidadGB), used=discoUsado(d), free=Math.max(0,cap-used), pct=discoPct(used,cap);
     const col = pct>=90?"var(--red)":pct>=70?"var(--amber)":"var(--teal)";
     const np=discoProjs(d).length;
@@ -1218,6 +1393,8 @@ function viewDisk(){
       <div class="num"><span>${fmtSize(used)} / ${fmtSize(cap)}</span><span>${pct}%</span></div>
     </div>`);
     card.onclick=()=>openDisco(d.id);
+    if(ordenMode){ card.onclick=null; card.removeAttribute("draggable"); card.style.cursor="default";
+      card.appendChild(ordenBar(()=>reorderDiscos(d.id,ordD[di-1].id),()=>reorderDiscos(d.id,ordD[di+1].id),di===0,di===ordD.length-1)); }
     card.ondragstart=e=>{ dragDiscoId=d.id; e.dataTransfer.effectAllowed="move"; card.style.opacity=".45"; };
     card.ondragend=()=>{ card.style.opacity="1"; dragDiscoId=null; };
     card.ondragover=e=>{ e.preventDefault(); card.style.outline="1px solid var(--teal)"; };
@@ -1419,7 +1596,7 @@ function viewCalendario(){
   head.appendChild(nav); v.appendChild(head);
 
   // contador de vacaciones
-  const vac=el(`<div class="panel" style="padding:13px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+  const vac=el(`<div class="panel calvac" style="padding:13px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
     <span style="font-family:var(--mono);font-size:11px;letter-spacing:1.5px;color:var(--sec);text-transform:uppercase">Vacaciones ${calY}</span>
     <span style="font-size:13.5px"><b style="color:var(--pur);font-weight:600">${usadas}</b> cogidos</span>
     <span style="font-size:13.5px"><b style="color:var(--teal);font-weight:600">${quedan}</b> por coger</span>
@@ -1444,6 +1621,7 @@ function viewCalendario(){
       <div class="cnum">${d}</div>
       ${marca?`<div class="cmark">${marca.tipo==="vacaciones"?"Vacaciones":esc(marca.nombre||"Festivo")}</div>`:""}
       ${pubs.map(p=>`<div class="cpub" title="${esc(p.protagonista)}">${esc(p.protagonista)}</div>`).join("")}
+      ${pubs.length?`<div class="cdots">${pubs.map(()=>`<i style="background:var(--teal)"></i>`).join("")}</div>`:""}
     </div>`);
     cell.onclick=()=>modalDia(f,pubs,marca);
     grid.appendChild(cell);
@@ -1454,6 +1632,33 @@ function viewCalendario(){
     <span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--pur);margin-right:6px"></span>Vacaciones</span>
     <span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--amber);margin-right:6px"></span>Festivo</span>
     <span>Pulsa un día para marcarlo</span></div>`));
+
+  // Lista del mes (móvil): lo que en la rejilla no cabe
+  const evs=[];
+  for(let d=1;d<=dim;d++){
+    const f=ymd(new Date(calY,calM,d)), mk=diaMarca(f);
+    piezasDelDia(f).forEach(p=>evs.push({f,d,t:"pub",txt:p.protagonista,sub:p.proyecto||"",p}));
+    if(mk) evs.push({f,d,t:mk.tipo,txt:mk.tipo==="vacaciones"?"Vacaciones":(mk.nombre||"Festivo"),mk});
+  }
+  const lst=el(`<div class="mob-only" style="margin-top:18px"></div>`);
+  lst.appendChild(el(`<div class="ph" style="margin-bottom:8px">Este mes</div>`));
+  if(!evs.length) lst.appendChild(el(`<div style="font-size:13px;color:var(--ter)">Nada marcado este mes.</div>`));
+  else {
+    const box=el(`<div class="panel" style="padding:4px 14px"></div>`);
+    const col={pub:"var(--teal)",vacaciones:"var(--pur)",festivo:"var(--amber)"};
+    evs.forEach((e,i)=>{
+      const dt=new Date(calY,calM,e.d);
+      const wd=dt.toLocaleDateString("es-ES",{weekday:"short"}).replace(".","");
+      const row=el(`<div style="display:flex;align-items:center;gap:12px;padding:11px 0;${i?"border-top:1px solid var(--bord2)":""};cursor:pointer">
+        <div style="width:38px;text-align:center;flex:none"><div class="mono" style="font-size:17px;line-height:1">${e.d}</div><div style="font-size:10.5px;color:var(--ter);text-transform:uppercase;margin-top:2px">${wd}</div></div>
+        <i style="width:8px;height:8px;border-radius:50%;background:${col[e.t]};flex:none"></i>
+        <div style="flex:1;min-width:0;font-size:14px">${esc(e.txt)}${e.sub?` <span class="tag" style="margin-left:4px">${esc(e.sub)}</span>`:""}</div></div>`);
+      row.onclick=()=>modalDia(e.f,piezasDelDia(e.f),diaMarca(e.f));
+      box.appendChild(row);
+    });
+    lst.appendChild(box);
+  }
+  v.appendChild(lst);
   return v;
 }
 
@@ -2270,6 +2475,35 @@ function modalNotaFija(n){
   };
   openModal(m);
   setTimeout(()=>m.querySelector(".f-t").focus(),30);
+}
+
+/* ---------- hoja "Más" (móvil) ---------- */
+function modalMas(){
+  const opciones=[
+    {k:"buscar", ico:"i-search", l:"Buscar", d:"Piezas, discos, backup y notas"},
+    {k:"cal",    ico:"i-cal",    l:"Calendario", d:"Publicaciones, festivos y vacaciones"},
+    {k:"set",    ico:"i-gear",   l:"Ajustes", d:"Pasos, listas, plantillas y copias"},
+    {k:"out",    ico:"i-out",    l:"Cerrar sesión", d:""}
+  ];
+  const m=el(`<div class="modal"><div class="mh"><h2>Más</h2><button class="x"><svg class="svg"><use href="#i-x"/></svg></button></div><div class="mb" style="gap:6px"></div></div>`);
+  const body=m.querySelector(".mb");
+  opciones.forEach(o=>{
+    const on=(o.k==="cal"&&current==="cal")||(o.k==="set"&&current==="set");
+    const b=el(`<button style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 12px;border-radius:12px;border:1px solid ${on?'var(--teal)':'var(--bord)'};background:var(--panel)">
+      <svg class="svg" style="width:22px;height:22px;flex:none;color:${o.k==="out"?'var(--ter)':(on?'var(--teal)':'var(--txt)')}"><use href="#${o.ico}"/></svg>
+      <span style="flex:1"><span style="display:block;font-size:15px;color:${o.k==="out"?'var(--sec)':'var(--txt)'}">${o.l}</span>${o.d?`<span style="display:block;font-size:12px;color:var(--ter);margin-top:2px">${o.d}</span>`:""}</span>
+    </button>`);
+    b.onclick=()=>{
+      closeModal(m);
+      if(o.k==="buscar") modalBuscar();
+      else if(o.k==="cal") $("#calBtn").click();
+      else if(o.k==="set") $("#setBtn").click();
+      else if(o.k==="out"){ if(confirm("¿Cerrar sesión?")) $("#logoutBtn").click(); }
+    };
+    body.appendChild(b);
+  });
+  m.querySelector(".x").onclick=()=>closeModal(m);
+  openModal(m);
 }
 
 function preguntarCSV(tipo){
