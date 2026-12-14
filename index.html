@@ -524,7 +524,7 @@ function applyStepsConfig(cfg){
   BACKUP_IDX = PASOS_CFG.findIndex(s=>s.tipo==="backup");
 }
 const CATS = ["Edición","Sonido","Color","Contenido"];
-const APP_VER = "v26-12a · móvil";
+const APP_VER = "v26-12b · gesto atrás";
 const TIPOS = ["Pieza completa","Corta YouTube","RRSS","Otro"];
 
 /* ---------- estado ---------- */
@@ -698,9 +698,68 @@ function render(){
   $("#setBtn").classList.toggle("active", current==="set");
   $("#calBtn").classList.toggle("active", current==="cal");
   $("#moreBtn").classList.toggle("active", current==="cal"||current==="set");
+  syncHistory();
 }
+
+/* ============ GESTO / BOTÓN ATRÁS (historial) ============
+   Cada pantalla y cada ventana deja una entrada en el historial del navegador,
+   así el gesto "atrás" de Android navega dentro de la app en vez de salir. */
+const TABS=["prod","hist","disk","corte","cal","set"];
+let navRestoring=false, navBooted=false, exitTimer=null, navSelfBack=false;
+const isTouch=()=>window.matchMedia("(pointer:coarse)").matches;
+const navKey=s=>s?`${s.v}|${s.sel||""}|${s.sd||""}`:"";
+const curNav=()=>({v:current, sel:current==="detail"?state.sel:null, sd:current==="diskDetail"?state.selDisco:null});
+function syncHistory(){
+  if(navRestoring) return;
+  const now=curNav();
+  if(!navBooted){
+    navBooted=true;
+    history.replaceState({...now,root:true},"");
+    if(isTouch()) history.pushState({...now,guard:true},"");   // protege la salida accidental
+    return;
+  }
+  const h=history.state;
+  if(!h){ history.pushState(now,""); return; }
+  if(navKey(h)===navKey(now)) return;
+  if(TABS.includes(now.v) && TABS.includes(h.v) && !h.root && !h.guard){
+    if(now.v==="prod"){ navSelfBack=true; history.back(); return; }   // volver a Producción = retroceder
+    history.replaceState(now,""); return;                 // entre pestañas no se apila
+  }
+  history.pushState(now,"");
+}
+function restoreNav(s){
+  navRestoring=true;
+  current=s.v; if(s.sel) state.sel=s.sel; if(s.sd) state.selDisco=s.sd;
+  ordenMode=false;
+  const tab = s.v==="detail" ? (state.detailFrom||"prod") : s.v==="diskDetail" ? "disk" : s.v;
+  document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active", n.dataset.view===tab));
+  render();
+  navRestoring=false;
+}
+window.addEventListener("popstate",e=>{
+  // 1) si hay una ventana abierta, atrás la cierra
+  const open=[...document.querySelectorAll("#modalRoot .scrim:not(.alarm)")];
+  if(open.length){ const top=open[open.length-1]; if(top._close) top._close(true); else top.remove(); return; }
+  const s=e.state; if(!s) return;
+  // 2) entradas sobrantes (de ventanas ya cerradas): se saltan solas
+  if(s.modal){ history.back(); return; }
+  if(navKey(s)===navKey(curNav())){
+    if(navSelfBack){ navSelfBack=false; return; }          // retroceso hecho por la propia app: parar aquí
+    if(s.root && isTouch() && current==="prod"){
+      toast("Pulsa atrás otra vez para salir");
+      clearTimeout(exitTimer);
+      exitTimer=setTimeout(()=>{ if(history.state&&history.state.root) history.pushState({...curNav(),guard:true},""); },2200);
+      return;
+    }
+    if(!s.root) history.back();                            // copias sobrantes: seguir hasta una pantalla distinta
+    return;
+  }
+  // 3) pantalla anterior
+  restoreNav(s);
+});
+function goBackOr(fn){ const h=history.state; if(h && !h.root && !h.guard) history.back(); else fn(); }
 function openDetail(id){ state.sel=id; state.notesOpen=false; noteTab="Todas"; state.detailFrom=(current==="corte")?"corte":"prod"; current="detail"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view===state.detailFrom)); render(); }
-$("#logoBtn").onclick=()=>goProd();
+$("#logoBtn").onclick=()=>{ document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view==="prod")); goProdNow(); };
 $("#moreBtn").onclick=()=>modalMas();
 $("#calBtn").onclick=()=>{ current="cal"; document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active")); render(); };
 $("#setBtn").onclick=()=>{ current="set"; document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active")); render(); };
@@ -883,7 +942,8 @@ function formatNote(n){ return `[${n.categoria}] ${n.tipo}\nTC ${n.tc}${n.pieza?
 
 function fmtFechaPub(iso){ const d=new Date(iso); if(isNaN(d)) return esc(iso); let w=d.toLocaleDateString("es-ES",{weekday:"long"}); w=w.charAt(0).toUpperCase()+w.slice(1); return `${w} · ${d.toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit"})}`; }
 
-function goProd(){ current="prod"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view==="prod")); render(); }
+function goProd(){ if(current==="detail"){ return goBackOr(goProdNow); } goProdNow(); }
+function goProdNow(){ current="prod"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view==="prod")); render(); }
 
 /* ============ VIEW: DETALLE DE PIEZA ============ */
 function viewDetail(){
@@ -894,7 +954,7 @@ function viewDetail(){
 
   const fromArch = state.detailFrom==="corte";
   const back=el(`<div style="font-size:13px;color:var(--sec);margin-bottom:10px;cursor:pointer">‹ ${fromArch?"Archivo":"Producción"}</div>`);
-  back.onclick=()=>{ if(fromArch){ current="corte"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view==="corte")); render(); } else goProd(); };
+  back.onclick=()=>goBackOr(()=>{ if(fromArch){ current="corte"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view==="corte")); render(); } else goProdNow(); });
   v.appendChild(back);
 
   const hd=el(`<div class="head"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1>${esc(p.protagonista)}</h1><span class="tag" style="color:var(--teal);line-height:1.5">${esc(p.proyecto||"")}</span><span class="tag discochip" style="cursor:pointer;color:var(--sec);display:inline-flex;align-items:center;gap:5px;line-height:1.5"><svg class="svg" style="width:12px;height:12px"><use href="#i-disk"/></svg>${p.disco?esc(discoLabel(p.disco)):"Asignar disco"}</span></div></div>`);
@@ -1256,7 +1316,8 @@ const discoLabel = name => { const d=findDisco(name); return d ? d.nombre : (nam
 const fmtSize = gb => { gb=Number(gb)||0; return gb>=1000 ? round1(gb/1000)+" TB" : round1(gb)+" GB"; };
 const discoPct = (used,cap) => cap ? round1(used/cap*100) : 0;
 function openDisco(id){ state.selDisco=id; current="diskDetail"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view==="disk")); render(); }
-function goDiscos(){ current="disk"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view==="disk")); render(); }
+function goDiscos(){ if(current==="diskDetail"){ return goBackOr(goDiscosNow); } goDiscosNow(); }
+function goDiscosNow(){ current="disk"; document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view==="disk")); render(); }
 
 function orderedDiscos(){ return state.discos.slice().sort((a,b)=>((a.orden??1e9)-(b.orden??1e9))||(a.nombre||"").localeCompare(b.nombre||"")); }
 function reorderDiscos(fromId,toId){
@@ -1849,7 +1910,11 @@ function openModal(node){
   let downOnScrim=false;
   scrim.addEventListener("mousedown",e=>{ downOnScrim = (e.target===scrim); });
   scrim.addEventListener("mouseup",e=>{ if(e.target===scrim && downOnScrim) closeScrim(); downOnScrim=false; });
-  function closeScrim(){ document.removeEventListener("keydown",onKey,true); scrim.remove(); }
+  function closeScrim(fromPop){
+    document.removeEventListener("keydown",onKey,true); scrim.remove();
+    // cerrada con botón/Escape: su entrada queda como copia de la pantalla y se salta sola
+    if(!fromPop && history.state && history.state.modal) history.replaceState({...history.state,modal:false},"");
+  }
   function onKey(e){
     if(e.key==="Escape"){
       const openPop=scrim.querySelector(".dppop.open,.dd.open,.acpop.open");
@@ -1868,6 +1933,7 @@ function openModal(node){
   document.addEventListener("keydown",onKey,true);
   scrim._close=closeScrim;
   root.appendChild(scrim);
+  history.pushState({...curNav(),modal:true},"");
   return scrim;
 }
 function closeModal(n){ const s=n.closest(".scrim"); if(s){ if(s._close) s._close(); else s.remove(); } }
